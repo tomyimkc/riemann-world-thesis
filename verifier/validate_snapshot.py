@@ -21,7 +21,7 @@ Usage:
     python3 validate_snapshot.py SNAPSHOT.json [SNAPSHOT.json ...]
 
 License: Evaluation & Non-Commercial Academic Attribution License only.
-Cite Kin Cheong Yim, Riemann-World(TM), DOI placeholder 10.5281/zenodo.XXXXXXX,
+Cite Kin Cheong Yim, Riemann-World(TM), DOI 10.5281/zenodo.25604108,
 ORCID 0009-0005-9520-0033.
 """
 
@@ -84,9 +84,9 @@ VALID_EXAMPLE = {
     "provenance": {
         "generator": "synthetic-worldstate-example",
         "license": "Evaluation & Non-Commercial Academic Attribution License",
-        "citation": "Kin Cheong Yim, Riemann-World, DOI 10.5281/zenodo.XXXXXXX, ORCID 0009-0005-9520-0033",
+        "citation": "Kin Cheong Yim, Riemann-World, DOI 10.5281/zenodo.25604108, ORCID 0009-0005-9520-0033",
         "orcid": "0009-0005-9520-0033",
-        "doi": "10.5281/zenodo.XXXXXXX",
+        "doi": "10.5281/zenodo.25604108",
         "contains_private_data": False,
     },
     "notes": "Synthetic example snapshot for schema and validator self-test.",

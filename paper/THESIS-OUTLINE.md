@@ -2,7 +2,7 @@
 
 **Author of record:** Kin Cheong Yim (嚴健鏘) · `tomyimkc` · Independent Researcher, Hong Kong · ORCID `0009-0005-9520-0033`
 **Repository:** `tomyimkc/riemann-world-thesis` · **Release:** `v1.0.0` · **Date:** 2026-12-24
-**DOI:** `10.5281/zenodo.XXXXXXX` *(placeholder — minted at release)*
+**DOI:** `10.5281/zenodo.25604108` *(version DOI for v1.0.0; concept DOI `10.5281/zenodo.25603599`)*
 **Licence of this document:** CC BY 4.0 (see `LICENSE-THESIS.md`); the proof and verifier code is under a separate non-commercial evaluation licence.
 
 > **Framing rule (non-negotiable).** Every claim carries an evidence tier — `formally-proved`, `hardware-benchmarked`, `visually-verified`, `candidate` — and an explicit scope boundary. Claim identifiers (`M-01`, `F-15`, `U-01`, `N-07`, …) resolve in `EVIDENCE-TO-CLAIM-MATRIX.md`.

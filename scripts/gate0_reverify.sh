@@ -22,8 +22,8 @@ sh sample-mathlib/check.sh
 echo "=== [Gate 0.3] Verifier receipts ==="
 OUT_V1="$(python3 verifier/riemann_world_verifier.py)"
 printf '%s\n' "$OUT_V1"
-printf '%s\n' "$OUT_V1" | grep -q "5319f828"
-printf '%s\n' "$OUT_V1" | grep -q "7bba"
+printf '%s\n' "$OUT_V1" | grep -q "57df171f"
+printf '%s\n' "$OUT_V1" | grep -q "8244"
 
 OUT_V2="$(python3 verifier/geodetic_ablation.py)"
 printf '%s\n' "$OUT_V2"

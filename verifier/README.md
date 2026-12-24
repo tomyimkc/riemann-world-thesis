@@ -182,7 +182,7 @@ benchmark snapshot. Top-level required keys (unknown keys rejected):
 | `camera` | intrinsics: `model` enum (`pinhole`, `pinhole_off_axis`), `width_px`, `height_px`, `fx_px`, `fy_px`, `cx_px`, `cy_px` |
 | `actors` | 0–7 synthetic actors only: `actor_id` matching `^S0[1-7]$`, `synthetic: true`, optional `height_m`, optional 3-vector `position_m` |
 | `gaussian_count` | integer in `[0, 100000000]` |
-| `provenance` | `generator`, `license` (fixed non-commercial licence name), `citation` (must start with the author and work name), `orcid` (`0009-0005-9520-0033`), `doi` (placeholder `10.5281/zenodo.XXXXXXX` accepted), `contains_private_data: false` |
+| `provenance` | `generator`, `license` (fixed non-commercial licence name), `citation` (must start with the author and work name), `orcid` (`0009-0005-9520-0033`), `doi` (`10.5281/zenodo.25604108`; the pre-mint placeholder is still accepted), `contains_private_data: false` |
 
 `validate_snapshot.py` reads the sibling schema file and interprets only the
 keyword subset the schema uses: `type`, `const`, `enum`, `required`,
@@ -255,12 +255,12 @@ cite:
 
 ```text
 Kin Cheong Yim (嚴健鏘), Riemann-World™, Version 1.0.0 (2026),
-DOI: 10.5281/zenodo.XXXXXXX (PLACEHOLDER), ORCID: 0009-0005-9520-0033,
+DOI: 10.5281/zenodo.25604108, ORCID: 0009-0005-9520-0033,
 https://github.com/tomyimkc/riemann-world-thesis
 ```
 
-The DOI `10.5281/zenodo.XXXXXXX` is a placeholder that is replaced by the minted
-DOI at release. Riemann-World™ is a trademark of Kin Cheong Yim; the trademark
+The DOI `10.5281/zenodo.25604108` is the version DOI for release v1.0.0; the concept
+DOI is `10.5281/zenodo.25603599`. Riemann-World™ is a trademark of Kin Cheong Yim; the trademark
 policy is held outside this academic package and is not part of it.
 
 ## `geodetic_ablation.py`

@@ -8,7 +8,7 @@ permalink: /
 
 **Author of record:** Kin Cheong Yim (嚴健鏘) · ORCID [0009-0005-9520-0033](https://orcid.org/0009-0005-9520-0033) · Independent Researcher, Hong Kong
 **Version:** 1.0.0 · **Release date:** 2026-12-24
-**DOI:** **PLACEHOLDER** `10.5281/zenodo.XXXXXXX` (minted at release `v1.0.0` and backfilled into `CITATION.cff` and `README.md`)
+**DOI:** `10.5281/zenodo.25604108` (version DOI for `v1.0.0`; concept DOI `10.5281/zenodo.25603599`)
 
 This site accompanies the **Riemann-World™** monograph: a formally verified geometric substrate and runtime projective consistency gate for 3D-cached world models and geospatial digital twins. It is not a foundational generative world model — photorealistic appearance comes from external pretrained models, and this work supplies the coordinates, the collision solids, the provenance discipline and the runtime gate that keep such a loop metric. It is the public, independently checkable slice of the work. The private production engine is not published; only SHA-256 digests are published in `SHA256SUMS`.
 
@@ -62,10 +62,10 @@ Every technical claim in the evidence matrix is tagged with the tier its receipt
 ## Recommended citation
 
 ```text
-Yim, Kin Cheong (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026). Riemann-World™: A Formally Verified Geometric Substrate and Runtime Consistency Gate for 3D-Cached World Models (Version 1.0.0) [Monograph]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+Yim, Kin Cheong (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026). Riemann-World™: A Formally Verified Geometric Substrate and Runtime Consistency Gate for 3D-Cached World Models (Version 1.0.0) [Monograph]. Zenodo. https://doi.org/10.5281/zenodo.25604108
 ```
 
-`10.5281/zenodo.XXXXXXX` is a placeholder DOI, minted at Zenodo release `v1.0.0`. Citation metadata is in [CITATION.cff](https://github.com/tomyimkc/riemann-world-thesis/blob/main/CITATION.cff) and [.zenodo.json](https://github.com/tomyimkc/riemann-world-thesis/blob/main/.zenodo.json).
+`10.5281/zenodo.25604108` is the version DOI for Zenodo release `v1.0.0`; the concept DOI is `10.5281/zenodo.25603599`. Citation metadata is in [CITATION.cff](https://github.com/tomyimkc/riemann-world-thesis/blob/main/CITATION.cff) and [.zenodo.json](https://github.com/tomyimkc/riemann-world-thesis/blob/main/.zenodo.json).
 
 ## Licences at a glance
 

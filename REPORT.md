@@ -2,7 +2,7 @@
 
 **Author of record:** Kin Cheong Yim (嚴健鏘) · `tomyimkc` · Independent Researcher, Hong Kong · ORCID `0009-0005-9520-0033`
 **Repository:** `tomyimkc/riemann-world-thesis` · **Release:** `v1.0.0` · **Date:** 2026-12-24
-**DOI:** `10.5281/zenodo.XXXXXXX` *(placeholder — minted at release, then backfilled here, in `CITATION.cff` and in `EVIDENCE-TO-CLAIM-MATRIX.md`)*
+**DOI:** `10.5281/zenodo.25604108` *(version DOI; concept DOI `10.5281/zenodo.25603599`)*
 **Companion reports:** `REPORT.zh-Hant.md` (繁體中文) · `REPORT.zh-Hans.md` (简体中文)
 
 > This package publishes **proof, not product**. It contains the mathematics, a machine-checked proof slice, an independent verifier slice, benchmark summaries with their receipts and hashes, an evidence matrix, a failure showcase, and the licence and citation files. The production engine stays private.
@@ -50,7 +50,7 @@ The core Lean slice needs no Mathlib, no lake project and no download. The Mathl
 | Cross-machine synthetic reproduction | Mac and Jetson CPU identical over 1,433,600 returns | hardware-benchmarked | `R-wheel` |
 | Full candidate suite, current tree | **563 passed in 177.37 s**, exit 0, 0 collection errors | hardware-benchmarked | `R-recheck-20261224` |
 | Lean proof slices | core-only: four theorem groups; Mathlib: nine modules, 207 theorems and 88 lemmas — both zero `sorry` | formally-proved | `sample/check.sh`, `sample-mathlib/check.sh` |
-| Independent verifier slice | 5/5 checks pass; receipt hash `5319f828…7bba` | hardware-benchmarked | `verifier/riemann_world_verifier.py` |
+| Independent verifier slice | 5/5 checks pass; receipt hash `57df171f…8244` | hardware-benchmarked | `verifier/riemann_world_verifier.py` |
 
 ## 4. Corrections applied to the architecture description
 
@@ -103,7 +103,7 @@ Recommended citation:
 ```text
 Yim, Kin Cheong (2026). Riemann-World™: A Multi-Chart Riemannian Digital Twin for
 Planetary-to-Millimetre Geospatial Scenes. tomyimkc/riemann-world-thesis, v1.0.0.
-DOI: 10.5281/zenodo.XXXXXXX · ORCID: 0009-0005-9520-0033
+DOI: 10.5281/zenodo.25604108 · ORCID: 0009-0005-9520-0033
 ```
 
 ## 8. Where to look next

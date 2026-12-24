@@ -38,10 +38,10 @@ Without limiting that definition, the following are **not** Non-Commercial Acade
 Any use, publication, preprint, thesis, report, presentation, benchmark, modified version, or work derived from the Verification Sample must prominently cite:
 
 ```text
-Kin Cheong Yim (嚴健鏘), Riemann-World™, Version 1.0.0 (2026), DOI: 10.5281/zenodo.XXXXXXX (PLACEHOLDER), ORCID: 0009-0005-9520-0033, https://github.com/tomyimkc/riemann-world-thesis
+Kin Cheong Yim (嚴健鏘), Riemann-World™, Version 1.0.0 (2026), DOI: 10.5281/zenodo.25604108, ORCID: 0009-0005-9520-0033, https://github.com/tomyimkc/riemann-world-thesis
 ```
 
-The citation must include the author's name, the title, the DOI, the ORCID, and the repository URL. Where a bibliography is used, the citation must appear in it; where no bibliography is used, it must appear in a clearly visible acknowledgements or attribution section. The DOI `10.5281/zenodo.XXXXXXX` is a placeholder to be replaced by the minted DOI at release, together with the full citation string in `LICENSE-THESIS.md` section 4. Failure to cite as required is a breach of this license and constitutes "Uncredited Copying" (the academic attribution and patent pledge is held outside the academic package and is not part of it).
+The citation must include the author's name, the title, the DOI, the ORCID, and the repository URL. Where a bibliography is used, the citation must appear in it; where no bibliography is used, it must appear in a clearly visible acknowledgements or attribution section. The DOI is `10.5281/zenodo.25604108` (version DOI for v1.0.0), together with the full citation string in `LICENSE-THESIS.md` section 4. Failure to cite as required is a breach of this license and constitutes "Uncredited Copying" (the academic attribution and patent pledge is held outside the academic package and is not part of it).
 
 ### 3.3 No redistribution of modified versions
 

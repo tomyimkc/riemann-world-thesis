@@ -1,7 +1,7 @@
 # Riemann-World™ — Public Verification Package
 
 **Author of record:** Kin Cheong Yim (嚴健鏘) · `tomyimkc` · Independent Researcher, Hong Kong · ORCID [`0009-0005-9520-0033`](https://orcid.org/0009-0005-9520-0033)
-**Release:** `v1.0.0` · **Date:** 2026-12-24 · **DOI:** `10.5281/zenodo.XXXXXXX` *(placeholder — minted at release, then backfilled here and in `CITATION.cff`)*
+**Release:** `v1.0.0` · **Date:** 2026-12-24 · **DOI:** `10.5281/zenodo.25604108` *(version DOI; concept DOI `10.5281/zenodo.25603599`)*
 
 > This repository publishes **proof, not product**. It contains the mathematics, a machine-checked Lean 4 proof slice, an independent verifier slice, benchmark summaries bound to receipt hashes, an evidence matrix, a failure showcase, and the licence and citation files. The production engine stays private.
 
@@ -131,7 +131,7 @@ Two structural caveats are stated up front rather than buried:
 ```text
 Yim, Kin Cheong (2026). Riemann-World™: A Formally Verified Geometric Substrate and
 Runtime Consistency Gate for 3D-Cached World Models. tomyimkc/riemann-world-thesis, v1.0.0.
-DOI: 10.5281/zenodo.XXXXXXX · ORCID: 0009-0005-9520-0033
+DOI: 10.5281/zenodo.25604108 · ORCID: 0009-0005-9520-0033
 ```
 
 ## Before you publish
@@ -144,13 +144,13 @@ DOI: 10.5281/zenodo.XXXXXXX · ORCID: 0009-0005-9520-0033
 | :-- | :-- |
 | Lean proof slice, core | **Verified** — `sh sample/check.sh` prints `OK: 0 sorry`, exit 0, core Lean 4.36.0, no Mathlib |
 | Lean proof slice, Mathlib | **Verified** — `sh sample-mathlib/check.sh` prints `OK: 0 sorry`, exit 0; Mathlib v4.36.0, nine modules, 207 theorems and 88 lemmas, including the CFM trajectory kinematics, the hyperboloid metric space and entailment-cone preorder, the log-Cholesky bijection and the affine-invariant curve, SPD positivity, Cayley unitarity and backward-error bounds, log-prime ℚ-independence, the axial-floor identity, the C¹-not-C² diffeomorphism with the corrected Jacobian, and the frustum depth-invariance and shift-lens negative result |
-| Verifier slice | **Verified** — 5/5 checks pass, deterministic receipt hash `5319f828…7bba`; EXR and snapshot self-tests pass |
+| Verifier slice | **Verified** — 5/5 checks pass, deterministic receipt hash `57df171f…8244`; EXR and snapshot self-tests pass |
 | Receipt digests | **Computed** — 29 receipts plus two source-tree digests |
 | Pre-registered experiments | **Drafted, none run** — twelve manifests in `preregistration/`, one per unevidenced claim |
 | Full candidate suite | **Re-run 2026-12-24** — 563 passed in 177.37 s, 0 collection errors, hashed into `SHA256SUMS` |
 | Sanitisation scan | **Clean** — no absolute paths, hostnames, ports, keys or private identifiers |
 | PDF deliverables | **Built** — `paper/RiemannWorld-Monograph-EN.pdf` and `paper/RiemannWorld-Preprint-ZH-TW.pdf`, via tectonic 0.17.0 (XeTeX engine). The Chinese build uses the macOS system font `Songti TC`, so it is not reproducible on a machine without that font |
-| DOI | **Not minted** — placeholder until the Zenodo release |
+| DOI | **Minted** — `10.5281/zenodo.25604108` (version), `10.5281/zenodo.25603599` (concept) |
 | Bibliography | **Incomplete** — `references.bib` asserts no DOIs and must be verified by the author |
 
 ---

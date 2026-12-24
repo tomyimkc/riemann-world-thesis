@@ -212,7 +212,7 @@
         "doi": {
           "type": "string",
           "pattern": "^10\\.5281/zenodo\\.[0-9X]{7,}$",
-          "description": "DOI; the placeholder 10.5281/zenodo.XXXXXXX is valid until minting."
+          "description": "DOI; 10.5281/zenodo.25604108 for v1.0.0. Snapshots written before minting may still carry the pre-mint placeholder."
         },
         "contains_private_data": {
           "const": false

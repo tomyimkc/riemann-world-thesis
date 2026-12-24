@@ -47,8 +47,8 @@ repository-code: "https://github.com/tomyimkc/riemann-world-thesis"
 url: "https://tomyimkc.github.io/riemann-world-thesis/"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.XXXXXXX"
-    description: "PLACEHOLDER — minted by Zenodo on publication."
+    value: "10.5281/zenodo.25604108"
+    description: "Version DOI for v1.0.0; concept DOI 10.5281/zenodo.25603599."
 preferred-citation:
   type: book
   title: "Riemann-World™: A Formally Verified Geometric Substrate and Runtime Consistency Gate for 3D-Cached World Models"
@@ -61,12 +61,12 @@ preferred-citation:
   year: 2026
   version: "1.0.0"
   license: "CC-BY-4.0"
-  doi: "10.5281/zenodo.XXXXXXX"
+  doi: "10.5281/zenodo.25604108"
   url: "https://github.com/tomyimkc/riemann-world-thesis"
   abstract: >-
-    Monograph (Version 1.0.0, released 2026-12-24). DOI 10.5281/zenodo.XXXXXXX
-    is a PLACEHOLDER, minted by Zenodo on publication. Recommended citation:
+    Monograph (Version 1.0.0, released 2026-12-24). DOI 10.5281/zenodo.25604108
+    is the version DOI for v1.0.0 (concept DOI 10.5281/zenodo.25603599). Recommended citation:
     Yim, Kin Cheong (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026).
     Riemann-World™: A Formally Verified Geometric Substrate and Runtime
     Consistency Gate for 3D-Cached World Models (Version 1.0.0) [Monograph].
-    Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+    Zenodo. https://doi.org/10.5281/zenodo.25604108

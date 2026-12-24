@@ -10,7 +10,7 @@ of any production engine and does NOT reproduce private benchmark receipts.
 
 License: Evaluation & Non-Commercial Academic Attribution License only.
 Non-commercial academic use only. Cite Kin Cheong Yim, Riemann-World(TM),
-DOI placeholder 10.5281/zenodo.XXXXXXX, ORCID 0009-0005-9520-0033.
+DOI 10.5281/zenodo.25604108, ORCID 0009-0005-9520-0033.
 """
 
 import argparse
@@ -832,7 +832,7 @@ def build_receipt(checks):
     lines = []
     lines.append("Riemann-World(TM) independent verifier receipt (pure Python stdlib; deterministic)")
     lines.append("license: Evaluation & Non-Commercial Academic Attribution License only; non-commercial academic use; "
-                 "cite Kin Cheong Yim, Riemann-World(TM), DOI placeholder 10.5281/zenodo.XXXXXXX, ORCID 0009-0005-9520-0033")
+                 "cite Kin Cheong Yim, Riemann-World(TM), DOI 10.5281/zenodo.25604108, ORCID 0009-0005-9520-0033")
     lines.append("note: independent re-implementation of the published equations; not the production engine; measured values "
                  "need not match private benchmark receipts.")
     lines.append("")

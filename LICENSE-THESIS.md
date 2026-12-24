@@ -56,10 +56,10 @@ CC BY 4.0 is a copyright licence. It does **not** grant, and the author expressl
 ## 4. Recommended citation (exact string)
 
 ```text
-Yim, Kin Cheong (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026). Riemann-World™: A Formally Verified Geometric Substrate and Runtime Consistency Gate for 3D-Cached World Models (Version 1.0.0) [Monograph]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+Yim, Kin Cheong (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026). Riemann-World™: A Formally Verified Geometric Substrate and Runtime Consistency Gate for 3D-Cached World Models (Version 1.0.0) [Monograph]. Zenodo. https://doi.org/10.5281/zenodo.25604108
 ```
 
-**PLACEHOLDER:** `10.5281/zenodo.XXXXXXX` is a placeholder DOI. It is minted by Zenodo at release `v1.0.0` and backfilled into `CITATION.cff`, `.zenodo.json` and `README.md` before publication. Until then, cite the repository `tomyimkc/riemann-world-thesis` together with the author name and ORCID.
+**DOI:** `10.5281/zenodo.25604108` is the version DOI for release `v1.0.0`; the concept DOI is `10.5281/zenodo.25603599`. Cite the repository `tomyimkc/riemann-world-thesis` together with the author name and ORCID.
 
 ## 5. Permissions and enquiries beyond this license
 

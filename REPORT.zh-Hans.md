@@ -2,7 +2,7 @@
 
 **作者：** 严健锵（Kin Cheong Yim）· `tomyimkc` · 独立研究者，香港 · ORCID `0009-0005-9520-0033`
 **仓库：** `tomyimkc/riemann-world-thesis` · **版本：** `v1.0.0` · **日期：** 2026-12-24
-**DOI：** `10.5281/zenodo.XXXXXXX`（占位符，于发布时铸造，之后回填至本文件、`CITATION.cff` 与 `EVIDENCE-TO-CLAIM-MATRIX.md`）
+**DOI：** `10.5281/zenodo.25604108`（版本 DOI；概念 DOI `10.5281/zenodo.25603599`）
 **姊妹文件：** `REPORT.md`（English）· `REPORT.zh-Hant.md`（繁體中文）
 
 > 本套件发布的是**证明，不是产品**。内容包括数学、机器检验的证明切片、独立验证器切片、附收据与哈希的基准摘要、证据矩阵、失败展示，以及许可与引用文件。生产引擎保持私有。
@@ -50,7 +50,7 @@ python3 scripts/verify_artifacts.py             # 以 SHA256SUMS 检查现存收
 | 跨机器合成重现 | Mac 与 Jetson CPU 在 1,433,600 条回波上完全一致 | hardware-benchmarked | `R-wheel` |
 | 完整候选测试套件（当前树） | **563 通过、177.37 秒**，退出码 0，零收集错误 | hardware-benchmarked | `R-recheck-20261224` |
 | Lean 证明切片 | 核心：四组定理；Mathlib：九个模块、207 条定理与 88 条引理——均零 `sorry` | formally-proved | `sample/check.sh`、`sample-mathlib/check.sh` |
-| 独立验证器切片 | 5/5 检查通过；收据哈希 `5319f828…7bba` | hardware-benchmarked | `verifier/riemann_world_verifier.py` |
+| 独立验证器切片 | 5/5 检查通过；收据哈希 `57df171f…8244` | hardware-benchmarked | `verifier/riemann_world_verifier.py` |
 
 ## 4. 对架构描述所做的更正
 
@@ -103,7 +103,7 @@ python3 scripts/verify_artifacts.py             # 以 SHA256SUMS 检查现存收
 ```text
 Yim, Kin Cheong (2026). Riemann-World™: A Multi-Chart Riemannian Digital Twin for
 Planetary-to-Millimetre Geospatial Scenes. tomyimkc/riemann-world-thesis, v1.0.0.
-DOI: 10.5281/zenodo.XXXXXXX · ORCID: 0009-0005-9520-0033
+DOI: 10.5281/zenodo.25604108 · ORCID: 0009-0005-9520-0033
 ```
 
 ## 8. 接下来看哪里

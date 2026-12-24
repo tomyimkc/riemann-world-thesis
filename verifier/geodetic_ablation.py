@@ -18,7 +18,7 @@ independent re-implementation of the published equations, not the production
 engine; its numbers need not reproduce the private benchmark receipts.
 
 Licence: Evaluation & Non-Commercial Academic Attribution. Cite Kin Cheong Yim,
-Riemann-World(TM), DOI placeholder 10.5281/zenodo.XXXXXXX, ORCID 0009-0005-9520-0033.
+Riemann-World(TM), DOI 10.5281/zenodo.25604108, ORCID 0009-0005-9520-0033.
 """
 import hashlib
 import math

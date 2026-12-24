@@ -11,8 +11,8 @@
     {
       "id": "CLM-VERIFIER-RECEIPT",
       "tier": "hardware-benchmarked",
-      "literal": "5319f828",
-      "receipt_sha256_prefix": "5319f828",
+      "literal": "57df171f",
+      "receipt_sha256_prefix": "57df171f",
       "scope_boundary": "Deterministic receipt of the standalone stdlib verifier that re-implements the published equations; not the production engine.",
       "must_appear_in": ["EVIDENCE-TO-CLAIM-MATRIX.md"]
     },
