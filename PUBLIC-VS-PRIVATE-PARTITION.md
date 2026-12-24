@@ -58,7 +58,7 @@ Each withheld item is represented publicly by a digest, so its existence and int
 | :-- | :-- |
 | `PRIVATE-CORE` commit | `dcd97554b1beb203d523dd84889b602396abaaa3` (2026-12-25 00:07:33 +0800) |
 | Uncommitted modifications | none — clean working tree |
-| `PRIVATE-PHASES13-15` | not a git checkout; a patch-based candidate checked against a clean archive of `ee9b7b9` |
+| `PRIVATE-PHASES13-15` | git checkout at `d7baa07b7d747f74de68177da178ab9afc0bcf0c` (2026-12-25 06:44:22 +0800) |
 | `PRIVATE-CORE` tree digest | 88 `.py` files, 4,483,886 bytes, `73d0e028107ca377427d567336607c1278af7a9c6e0f3e53444643fa3c82fc5a` |
 | `PRIVATE-PHASES13-15` tree digest | 116 `.py` files, 3,536,600 bytes, `5ea8fcbaef77b0df6cd5b7972167a64238589dcbef34425eb12dd5f33e221c56` |
 | Receipt digests | 29 entries in `SHA256SUMS` |

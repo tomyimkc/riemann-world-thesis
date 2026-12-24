@@ -287,3 +287,23 @@ needs `lake update && lake exe cache get` with network access and about 7 GB of
 disk; afterwards the check replays in roughly ten seconds. `.lake/` is git-ignored
 and must never be committed or archived.
 
+## Independent kernel replay (optional)
+
+`scripts/replay_check.py` replays both proof layers through `leanchecker`, which
+re-checks every declaration and every transitive import in a fresh environment
+instead of trusting the compiled `.olean` files. It is **not** part of `check.sh`,
+`verify-fast`, `verify-full` or CI, because the Mathlib replay re-checks all of
+Mathlib.
+
+| Layer | Command | Measured on the authoring machine |
+| :-- | :-- | :-- |
+| Core-only (53 theorems, no Mathlib) | `leanchecker --fresh RiemannWorldProofs` | under a minute, including the `.olean` build |
+| Mathlib (207 theorems + 88 lemmas) | `lake env leanchecker --fresh RiemannWorldMathlib` | about 24 minutes |
+
+Run it with `make verify-replay` or `python3 scripts/replay_check.py`
+(`--core-only` skips the slow layer). On 2026-12-25 both layers replayed with exit
+status 0, and a control run against a nonexistent module failed with exit status 1,
+which confirms the tool was really checking. This is a point-in-time result, not a
+continuously verified property: CI does not run it.
+
+

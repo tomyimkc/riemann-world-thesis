@@ -5,7 +5,7 @@
 PYTHON ?= python3
 TECTONIC ?= tectonic
 
-.PHONY: verify-rung0 verify-fast verify-full pdf
+.PHONY: verify-rung0 verify-fast verify-full verify-replay pdf
 
 # Rung 0: static zero-CDN HTML evidence map (docs/evidence-map.html)
 verify-rung0:
@@ -24,6 +24,12 @@ verify-fast: verify-rung0
 verify-full: verify-fast
 	sh sample-mathlib/check.sh
 	$(PYTHON) scripts/extract_spec_crosswalk.py
+
+# Optional deep check: independent kernel replay of both proof layers through leanchecker.
+# Not part of verify-fast, verify-full or CI: the Mathlib replay re-checks every transitive
+# Mathlib import and takes about 24 minutes. The core-only layer replays in seconds.
+verify-replay:
+	$(PYTHON) scripts/replay_check.py
 
 # PDFs (needs a Tectonic binary; override TECTONIC= if it is not on PATH)
 pdf:

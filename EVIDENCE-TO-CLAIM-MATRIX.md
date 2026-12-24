@@ -43,7 +43,7 @@ A row may not upgrade a tier, average two runs into a single figure, drop a scop
 | `PRIVATE-CORE` git commit | `dcd97554b1beb203d523dd84889b602396abaaa3` |
 | Commit timestamp | 2026-12-25 00:07:33 +0800 |
 | Uncommitted modifications | **none — clean working tree** (the previously uncommitted work is committed as `dcd9755`) |
-| `PRIVATE-PHASES13-15` version control | **not a git checkout** — a patch-based candidate whose patch was checked against a clean archive of `ee9b7b9` |
+| `PRIVATE-PHASES13-15` git commit | `d7baa07b7d747f74de68177da178ab9afc0bcf0c` (2026-12-25 06:44:22 +0800); the patch set was checked against a clean archive of `ee9b7b9` |
 
 **Consequence.** The receipts in §2.4 were recorded on 2026-12-15, 2026-12-16 and 2026-12-24. Only `R-recheck-20261224` describes the candidate tree as it is now; the earlier receipts are historical. See `T-05`, `T-06`, `T-07` and `FAILURE-SHOWCASE.md` §16.
 

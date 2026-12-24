@@ -117,7 +117,7 @@ Every claim carries one of four tiers — `formally-proved`, `hardware-benchmark
 Two structural caveats are stated up front rather than buried:
 
 1. **Suite receipts are historical.** The 2026-12-15 receipt collected 290 items; the current tree collects 563 and passes (`T-07`). Counts from different runs are never comparable (`T-05`), and an earlier authoring claim that the tree had lost modules was wrong and is withdrawn (`T-06`).
-2. **The candidate tree is not a git checkout** — `PRIVATE-PHASES13-15` is patch-based (`P-02`); the private core is now at a clean commit `dcd9755` (`P-01` closed).
+2. **Both private trees are git checkouts** — `PRIVATE-CORE` at `dcd9755` and `PRIVATE-PHASES13-15` at `d7baa07`, clean working trees (`P-01` and `P-02` closed).
 
 ## Licensing
 
