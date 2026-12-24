@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Kin Cheong Yim. All rights reserved.
+# Licensed under LICENSE-VERIFICATION-SAMPLE.md (Non-Commercial Evaluation).
+name: Riemann-World cross-architecture verification
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-rungs:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install elan (toolchain pinned by lean-toolchain)
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Rung 1 -- make verify-fast
+        run: |
+          mkdir -p "artifacts-${{ matrix.runner }}"
+          uname -m > "artifacts-${{ matrix.runner }}/arch.txt"
+          make verify-fast | tee "artifacts-${{ matrix.runner }}/rung1.log"
+
+      - name: Rung 2 -- fetch Mathlib cache, then make verify-full
+        run: |
+          (cd sample-mathlib && lake exe cache get)
+          make verify-full | tee "artifacts-${{ matrix.runner }}/rung2.log"
+          shasum -a 256 "artifacts-${{ matrix.runner }}"/*.log > "artifacts-${{ matrix.runner }}/RECEIPT.sha256"
+
+      - name: Upload receipts (never .lake)
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-receipt-${{ matrix.runner }}
+          path: artifacts-${{ matrix.runner }}/
+          retention-days: 90

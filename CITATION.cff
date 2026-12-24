@@ -1,0 +1,74 @@
+cff-version: 1.2.0
+message: "If you use or cite this work, please cite it using the metadata below; the monograph citation is given in preferred-citation."
+type: software
+title: "Riemann-World™: Riemannian Multi-Chart Geospatial, 4DGS, Neuro-Symbolic Sculta™ B-Rep, Projective Perspective Order, and Latent Riemannian Flow Matching Digital Twin (Phases 1–15)"
+version: "1.0.0"
+date-released: "2026-12-24"
+license: "CC-BY-4.0"
+authors:
+  - family-names: Yim
+    given-names: Kin Cheong
+    alias: "嚴健鏘"
+    orcid: "https://orcid.org/0009-0005-9520-0033"
+    affiliation: "Independent Researcher, Hong Kong"
+abstract: >-
+  Public verification repository accompanying the Riemann-World™ monograph and
+  defensive publication (Version 1.0.0, 2026-12-24). The work presents a
+  Riemannian multi-chart geospatial atlas, singularity-free 4D Gaussian
+  splatting, a neuro-symbolic Sculta™ B-Rep reverse-CAD compiler, projective
+  perspective order, and latent Riemannian flow matching for architectural
+  digital twins and virtual production. The public repository contains the
+  monograph materials, evidence-to-claim matrix, failure showcase,
+  public-vs-private partition, a Lean 4 proof slice and read-only verifier
+  scripts. The private production engine (PRIVATE-CORE/…, PRIVATE-PHASES13-15/…)
+  is not published; only SHA-256 digests are published in SHA256SUMS. Monograph,
+  reports and documentation are licensed under CC BY 4.0; the verification
+  sample is licensed under the Evaluation & Non-Commercial Academic Attribution
+  License. CC BY 4.0 grants no patent licence; patent and trademark rights are
+  reserved. Not legal advice.
+keywords:
+  - Riemann-World
+  - Riemannian geometry
+  - multi-chart geospatial atlas
+  - 4D Gaussian splatting
+  - neuro-symbolic CAD
+  - B-Rep
+  - projective perspective order
+  - Riemannian flow matching
+  - digital twin
+  - architectural digital twin
+  - virtual production
+  - Lean 4
+  - formal verification
+  - defensive publication
+  - prior art
+  - monograph
+repository-code: "https://github.com/tomyimkc/riemann-world-thesis"
+url: "https://tomyimkc.github.io/riemann-world-thesis/"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.XXXXXXX"
+    description: "PLACEHOLDER — minted at Zenodo release v1.0.0 and backfilled before publication."
+preferred-citation:
+  type: book
+  title: "Riemann-World™: Riemannian Multi-Chart Geospatial, 4DGS, Neuro-Symbolic Sculta™ B-Rep, Projective Perspective Order, and Latent Riemannian Flow Matching Digital Twin (Phases 1–15)"
+  authors:
+    - family-names: Yim
+      given-names: Kin Cheong
+      alias: "嚴健鏘"
+      orcid: "https://orcid.org/0009-0005-9520-0033"
+      affiliation: "Independent Researcher, Hong Kong"
+  year: 2026
+  version: "1.0.0"
+  license: "CC-BY-4.0"
+  doi: "10.5281/zenodo.XXXXXXX"
+  url: "https://github.com/tomyimkc/riemann-world-thesis"
+  abstract: >-
+    Monograph and defensive publication (Version 1.0.0, released 2026-12-24).
+    DOI 10.5281/zenodo.XXXXXXX is a PLACEHOLDER, minted at Zenodo release and
+    backfilled before publication. Recommended citation: Yim, Kin Cheong
+    (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026). Riemann-World™: Riemannian
+    Multi-Chart Geospatial, 4DGS, Neuro-Symbolic Sculta™ B-Rep, Projective
+    Perspective Order, and Latent Riemannian Flow Matching Digital Twin
+    (Phases 1–15) (Version 1.0.0) [Monograph and defensive publication]. Zenodo.
+    https://doi.org/10.5281/zenodo.XXXXXXX

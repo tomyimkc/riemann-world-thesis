@@ -1,0 +1,42 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-03
+title: Measured off-axis collinear frustum equivalence
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  Rendering an actor pass through a collinear off-axis ROI frustum gives the same
+  image as cropping the master-frustum render, to within rasteriser noise.
+null_hypothesis: >-
+  At integer pixel offsets and unit scale, the rendered depth differs by more than
+  0.1 mm or the RGB PSNR falls below 60 dB in any ROI position.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  workload: >-
+    A 3840 by 2160 master frame, with 9 ROI positions of 512 by 512 pixels running
+    from the centre to the extreme corners, at integer pixel offsets and unit scale
+    in both axes. A separate pass at scale 2 is logged but not used for the verdict.
+  comparison: >-
+    crop(render with K_master and R) versus render with K_roi and R, same scene,
+    same seed, same rasteriser settings.
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: max_depth_difference_mm
+    definition: maximum absolute depth difference over the ROI
+  - name: rgb_psnr_db
+    definition: PSNR between the cropped master render and the ROI render
+falsification:
+  - Maximum rendered depth difference above 0.1 mm at integer offset and unit scale
+  - RGB PSNR below 60 dB in any ROI position, including the corner ROIs
+artifacts:
+  - Both renders per ROI position
+  - Per-ROI depth difference and PSNR log
+  - SHA-256 of the log
+notes: >-
+  Unit scale and integer offsets isolate rasteriser geometry from resampling. The
+  scale-2 pass is reported separately because resampling introduces a different
+  error source. The algebraic identity is already machine-checked; this manifest
+  tests whether the rasteriser preserves it.
+receipt: null

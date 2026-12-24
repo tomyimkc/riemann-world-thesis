@@ -1,0 +1,44 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-02
+title: 0.395/255 clean-plate parity for multi-actor isolation
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  After isolating and removing K actors, the reconstructed clean plate matches the
+  ground-truth static background to within 0.395 of 255 in 8-bit equivalent MAE.
+null_hypothesis: >-
+  Full-frame MAE exceeds 0.50 of 255, or actor-footprint MAE exceeds 2.0 of 255,
+  or silhouette ghosting persists inside the actor footprint.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  workload: >-
+    At least 60 frames with at least 3 actors that cross and occlude one another,
+    over a known ground-truth static background I_clean.
+  metric_definition: >-
+    8-bit equivalent MAE, computed as 255 times the mean absolute difference,
+    reported twice: over the full frame, and restricted to the actor sweep mask
+    dilated by 16 pixels.
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: full_frame_mae_8bit
+    definition: 255 times the mean absolute difference over the whole frame
+  - name: actor_footprint_mae_8bit
+    definition: the same quantity restricted to the dilated actor sweep mask
+  - name: footprint_ssim
+    definition: SSIM computed inside the dilated actor sweep mask
+falsification:
+  - Full-frame MAE above 0.50 of 255
+  - Actor-footprint MAE above 2.0 of 255
+  - SSIM below 0.99 inside the dilated actor sweep mask
+artifacts:
+  - Per-frame clean plate and ground-truth background pairs
+  - The dilated actor mask used for the restricted metric
+  - Raw metric log and SHA-256
+notes: >-
+  The full-frame metric is diluted by static background pixels that were never at
+  risk, so it cannot be reported alone. The dilated actor mask is what makes the
+  claim falsifiable.
+receipt: null

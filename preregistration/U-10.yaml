@@ -1,0 +1,44 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-10
+title: Sim(3) A/B against a global similarity baseline
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  A (2+1)D scale field reduces held-out depth error against a global Sim(3) fit by
+  at least 15 percent.
+null_hypothesis: >-
+  The scale field fails to reduce held-out RMSE or temporal alignment error by
+  15 percent, or it degrades accuracy far from the anchors.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  workload: >-
+    Paired A/B across at least 10 real LiDAR sequences including indoor-outdoor
+    portals and long corridors, with 50 percent contiguous spatial LiDAR blocks
+    held out for evaluation.
+  arms: >-
+    Arm A: Huber-IRLS global 7-DoF Sim(3) or global affine depth fitted on the
+    anchor blocks. Arm B: Huber-IRLS plus the (2+1)D SE(3)-warped Dirichlet field.
+  statistics: "Paired Wilcoxon test, significance threshold p below 0.01"
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: holdout_depth_rmse_mm
+    definition: depth RMSE on the held-out blocks, per arm
+  - name: holdout_depth_p95_mm
+    definition: 95th percentile depth error on the held-out blocks, per arm
+  - name: temporal_alignment_error_mm
+    definition: temporal alignment error on the held-out blocks, per arm
+falsification:
+  - Arm B fails to reduce held-out RMSE or temporal alignment error by at least 15 percent
+  - The paired Wilcoxon test is not significant at p below 0.01
+  - Accuracy degrades by more than 3 m of depth at distances beyond 3 m from the anchors
+artifacts:
+  - Per-sequence per-arm error maps and the held-out block masks
+  - The paired test output
+  - SHA-256 of all artifacts
+notes: >-
+  Contiguous held-out blocks, not random pixels: random holdout leaks neighbourhood
+  information through the harmonic field and inflates the result.
+receipt: null

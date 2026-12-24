@@ -1,0 +1,42 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-09
+title: EXP-02 and EXP-03 falsification reports
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  The EXP-02 and EXP-03 experiments were run against pre-registered null
+  hypotheses and their outcomes are reported, including negative results.
+null_hypothesis: >-
+  Any threshold was adjusted after the run, or the outcome is not reproducible
+  across reruns, or the raw artifact trace is missing.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  manifests: >-
+    Immutable EXP-02.yaml and EXP-03.yaml fixing the exact null hypothesis, the
+    ablated component, the dataset hash, the deterministic seed and the failure
+    threshold, committed before the run.
+  execution: >-
+    A single CI script emits signed JSON telemetry; rerun three times to test
+    determinism.
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: outcome_per_experiment
+    definition: pass or fail against the pre-registered threshold, per experiment
+  - name: rerun_agreement
+    definition: whether all three reruns produce the same outcome
+falsification:
+  - Any post-hoc threshold adjustment
+  - A pass or fail flip across the three reruns
+  - A missing raw artifact trace
+artifacts:
+  - The committed EXP-02.yaml and EXP-03.yaml manifests
+  - Signed JSON telemetry for each run
+  - SHA-256 of all artifacts
+notes: >-
+  The manifest for this claim is itself the artifact being pre-registered. If the
+  underlying EXP-02 and EXP-03 manifests cannot be produced, the claim stays
+  candidate.
+receipt: null

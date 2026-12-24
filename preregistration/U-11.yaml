@@ -1,0 +1,44 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-11
+title: 4K multi-actor video
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  Multi-actor video is produced at native 3840 by 2160 with independent actor
+  passes, without out-of-memory failure and without visible compositing seams.
+null_hypothesis: >-
+  The pipeline exhausts memory at 3840 by 2160, or the measured spatial resolution
+  matches an upscaled lower-resolution render, or a compositing seam is visible.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  architecture: >-
+    TO BE SET BY AUTHOR: the exact 4K configuration must be fixed before the run,
+    for example a native 3840 by 2160 by 81 background plate with at least 3
+    native-pixel-density off-axis ROI actor renders composited into 4K.
+  logged: >-
+    Peak memory, any out-of-memory or 32-bit indexing failure, ROI border seam L1,
+    and slanted-edge MTF50 spatial resolution.
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: peak_memory_gb
+    definition: peak resident or unified memory during the run
+  - name: mtf50_cycles_per_pixel
+    definition: slanted-edge MTF50 of the output
+  - name: roi_seam_l1_8bit
+    definition: L1 discontinuity across the ROI border, in 8-bit units
+falsification:
+  - Out-of-memory or indexing failure at 3840 by 2160
+  - MTF50 indistinguishable from an upscaled lower-resolution render
+  - ROI compositing seam above 1.5 of 255 in L1
+artifacts:
+  - The 4K output frames and the ROI mask
+  - Memory trace, MTF50 measurement and seam measurement
+  - SHA-256 of all artifacts
+notes: >-
+  Resolution honesty: the current receipts run at 512 by 320 by 17 frames, roughly
+  50 times fewer pixels than 4K. No 4K claim may appear in the monograph until this
+  manifest has been run.
+receipt: null

@@ -1,0 +1,43 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-08
+title: 2D-to-3DGS colonnade collapse
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  A baseline 2D-video-to-3DGS unprojection collapses on a repetitive colonnade,
+  while the harmonic scale-lock with persistent cache does not.
+null_hypothesis: >-
+  The baseline shows no aisle narrowing or Chamfer degradation, or the proposed
+  method degrades the aisle or the novel-view quality.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  workload: >-
+    A dolly plus orbit trajectory through a colonnade of at least 8 bays with
+    repetitive pillars, self-occlusion and known CAD ground truth.
+  arms: >-
+    Baseline 2D-video-to-3DGS unprojection without harmonic scale-lock or
+    persistent cache, against the proposed consolidation.
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: pillar_chamfer_mm
+    definition: Chamfer distance to the CAD pillars, per arm
+  - name: f1_at_2cm
+    definition: F1 score at a 2 cm threshold, per arm
+  - name: free_aisle_width_m
+    definition: free aisle width measured from the reconstructed SDF, per arm
+  - name: novel_view_psnr_db
+    definition: PSNR at a 45 degree off-axis novel view, per arm
+falsification:
+  - The baseline shows no aisle narrowing and no Chamfer degradation beyond a factor of 2
+  - The proposed method narrows the free aisle by more than 10 percent
+  - The proposed method falls below 26 dB novel-view PSNR
+artifacts:
+  - Both reconstructions, the CAD ground truth and the SDF aisle measurement
+  - Raw metric log and SHA-256
+notes: >-
+  The phenomenon must be demonstrated on the baseline as well as the fix; a claim
+  that a method avoids a collapse that was never shown to occur is not testable.
+receipt: null

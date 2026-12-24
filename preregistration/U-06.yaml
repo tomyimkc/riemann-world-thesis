@@ -1,0 +1,43 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-06
+title: G2 clothoids and C3 quintic minimum-jerk kinematics
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  Locomotion paths are G2 at clothoid junctions and C3 at quintic spline knots.
+null_hypothesis: >-
+  Any junction exhibits a discontinuity in tangent, curvature, acceleration or jerk
+  beyond the pre-registered tolerance.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  workload: >-
+    Multi-waypoint paths with at least 4 interior knots including sharp turns.
+  measurement: >-
+    One-sided limits at every spline and clothoid junction for tangent angle,
+    curvature, acceleration and jerk, computed by dense convergence in both arc
+    length and time.
+  tolerance: "TO BE SET BY AUTHOR: suggested 1e-6 per metre for curvature jumps"
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: max_tangent_jump_rad
+    definition: largest one-sided tangent discontinuity at any junction
+  - name: max_curvature_jump_per_m
+    definition: largest one-sided curvature discontinuity at any junction
+  - name: max_acceleration_jump
+    definition: largest one-sided acceleration discontinuity at any junction
+  - name: max_jerk_jump
+    definition: largest one-sided jerk discontinuity at any junction
+falsification:
+  - Any junction whose one-sided limits differ by more than the pre-registered tolerance
+artifacts:
+  - Path parameterisation and per-junction one-sided limit tables
+  - Raw metric log and SHA-256
+notes: >-
+  Formulation risk, stated before any measurement: a piecewise quintic spline
+  clamped to position, velocity and acceleration at interior knots is C2, not C3,
+  unless jerk continuity is also enforced at the knots. If the implementation does
+  not enforce jerk continuity, the C3 claim must be withdrawn rather than measured.
+receipt: null

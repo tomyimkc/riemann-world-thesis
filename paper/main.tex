@@ -1,0 +1,1343 @@
+% Riemann-World(TM) monograph -- seven-chapter manuscript (v1.0.0, 2026-12-24).
+% Build (XeTeX-based, self-contained): tectonic main.tex
+% Follows paper/THESIS-OUTLINE.md chapter by chapter. Every numeric claim resolves to
+% a row in EVIDENCE-TO-CLAIM-MATRIX.md. No unrun performance claim appears in
+% Chapters 1--7: the twelve pre-registered protocols are in Appendix D.
+% The Traditional Chinese companion is paper/main-zh-Hant.tex (XeLaTeX).
+% ----------------------------------------------------------------------
+\documentclass[11pt]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{textcomp}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{natbib}
+\emergencystretch=3em
+\setlength{\tabcolsep}{4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+% Compact Lean badge: [formally-proved | ID] plus one sentence on the runtime failure it prevents.
+\newcommand{\lb}[2]{\par\smallskip\noindent\texttt{[formally-proved\,|\,#1]}\quad #2\par}
+\newcommand{\ptag}[1]{{\leavevmode\footnotesize\texttt{\detokenize{#1}}}}
+
+\title{Riemann-World\texttrademark: A Formally Verified Geometric Substrate and Runtime\\
+Consistency Gate for 3D-Cached World Models}
+\author{Kin Cheong Yim\thanks{Independent Researcher, Hong Kong. ORCID
+\href{https://orcid.org/0009-0005-9520-0033}{0009-0005-9520-0033}. Author of record and
+solely accountable for every claim; no AI tool is an author or inventor.}}
+\date{2026-12-24 \quad (release v1.0.0)}
+
+\begin{document}
+\maketitle
+
+\begin{center}\small
+\textbf{Licence.} This monograph is licensed under Creative Commons Attribution 4.0
+International (CC BY 4.0), \url{https://creativecommons.org/licenses/by/4.0/}.
+The Lean proof layers and the verifier scripts are \emph{not} covered by CC BY 4.0; they are
+under a separate non-commercial evaluation licence (\texttt{LICENSE-VERIFICATION-SAMPLE.md}).
+Patent, trademark and trade-secret rights are reserved; see \texttt{LICENSE-THESIS.md}.
+\end{center}
+
+\begin{abstract}
+Riemann-World\texttrademark{} is a formally verified geometric substrate and runtime
+projective consistency gate for 3D-cached world models and geospatial digital twins. It is
+not a foundational generative world model: photorealistic appearance comes from external
+pretrained models, and this work supplies the coordinates, the collision solids, the
+provenance discipline and the runtime gate that keep such a loop metric. Two hardware facts
+motivate it. Sixteen-bit neural backbones quantise Earth-centred coordinates at kilometre
+scale, and Euclidean updates of Gaussian covariances leave the positive-definite cone. We
+separate the two remedies that a single headline figure conflates: exact FP64 origin
+subtraction into a local East-North-Up frame, which removes the planetary-scale error, and
+a $C^1$ radial contraction into a bounded ball, which bounds tensor magnitude, prevents
+low-precision overflow, and matches mantissa allocation to optical disparity. A four-way
+ablation shows the contraction changes precision at 10\,m by only 4.6\% against plain FP16
+East-North-Up coordinates, and that plain coordinates are better beyond 26\,m in a single
+chart. Covariances are evolved by affine-invariant geodesics on the symmetric
+positive-definite manifold and pushed through the contraction Jacobian by congruence.
+Latent dynamics are integrated on a product of spheres, a 32-dimensional Lorentz
+hyperboloid and SE(3) actor groups, with a Cayley drift step that conserves the Euclidean
+norm exactly in exact arithmetic. A 32-dimensional hyperbolic scene graph compiles
+surfel-weighted scans into watertight B-Rep solids. A (2+1)D harmonic scale-lock pins
+metric depth around generative rollouts, with a provenance rule that prevents generated
+pixels from becoming hard metric anchors. Core continuous invariants are machine-checked
+in Lean~4.36.0 with zero \texttt{sorry} across two layers; every measured claim is bound to
+a hashed receipt; and the failure showcase records what the system does not do.
+\end{abstract}
+
+% ======================================================================
+\section{Introduction, system protocol and epistemic contract}
+\label{sec:intro}
+
+\subsection{What this work is}
+\label{sec:what}
+Riemann-World\texttrademark{} is a geometric substrate and runtime consistency gate for
+3D-cached world models and geospatial digital twins. It supplies four things: coordinates
+that survive 16-bit execution; covariances that stay positive-definite; collision solids
+that are watertight; and a projective gate that refuses to promote generated pixels to
+metric truth. It is \emph{not} a foundational generative world model. Photorealistic
+appearance comes from external pretrained video and image models; the native on-manifold
+model is scoped as architectural validation only, and the two regimes are defined in
+\S\ref{sec:regimes} and never mixed.
+
+Two hardware facts motivate the substrate. First, 16-bit neural backbones quantise
+Earth-centred coordinates at kilometre scale: with $R_{\oplus}\approx 6.378\times10^{6}$\,m
+and an 8-bit significand, raw BF16 ECEF positional error is $4{,}111{,}645.19$\,mm at
+$0.5$\,m and $4{,}111{,}652.78$\,m at $10$\,m (M-03). Second, Euclidean interpolation or
+naive mixed-precision updates of 3D Gaussian covariances leave the cone of symmetric
+positive-definite matrices, producing singular \textquotedblleft needle-splat\textquotedblright
+flicker during 4D deformation and chart transitions. The two remedies are separated here
+and must not be conflated: exact FP64 origin subtraction into a local East-North-Up (ENU)
+frame removes the planetary-scale error by itself, while a $C^1$ radial contraction into a
+bounded ball is justified by bounded tensor magnitude, overflow immunity, the fixed-anchor
+depth encoding and mantissa allocation matched to optical disparity (\S\ref{sec:ablation}).
+
+Every numeric claim carries a claim identifier that resolves to a row in
+\texttt{EVIDENCE-TO-CLAIM\-MATRIX.md}, a tier (\S\ref{sec:tiers}) and a provenance tag
+(\S\ref{sec:provenance}). Lean material appears below only as a compact badge plus one
+sentence on the runtime failure it prevents; the declaration mechanics are in
+\S\ref{sec:trust} and Appendix~B.
+
+\subsection{The mixed-precision state protocol}
+\label{sec:protocol}
+Table~\ref{tab:protocol} fixes the dtype of every state in the system. It is the spine of
+the monograph: origin subtraction is FP64, stored coordinates are FP16 inside the bounded
+ball, poses and second-order state are FP32, and tokens are BF16.
+
+\begin{table}[htbp]
+\centering
+\caption{The mixed-precision state protocol. Every state has exactly one dtype.}
+\label{tab:protocol}
+\small
+\begin{tabular}{@{}p{4.0cm}p{1.7cm}p{4.2cm}p{4.9cm}@{}}
+\toprule
+State & Dtype & Where it lives & Why this dtype \\
+\midrule
+ECEF anchors, chart origins, handoff packets & FP64 & geodetic atlas; one birth-chart origin kept per splat & origin subtraction must be exact before any 16-bit storage; handoffs must not accumulate re-quantisation \\
+Contracted ENU coordinates $\mathbf{u}=\varphi(\mathbf{x}_{enu})$, $\lVert\mathbf{u}\rVert<2$ & FP16 & stored splat means; inputs to neural blocks & bounded magnitude; no low-precision overflow; mantissa matched to optical disparity \\
+Poses, SPD factors $(L,d)$, metric tensors, SDF parameters & FP32 & $SE(3)$ actor state, $\Sigma$ state, barrier tensors & headroom for Cholesky and eigendecomposition; deterministic gates; automatic FP32 fallback on \texttt{mps} \\
+Tokens and activations & BF16 & transformer backbones & dynamic range for activations, not for coordinates \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dtype discipline is recorded in preference to hardware SKUs: FP64 for SPD
+eigendecomposition and Cholesky on CPU and CUDA, with an automatic FP32 fallback on
+\texttt{mps}, and float16 storage inside the contracted chart.
+
+\subsection{Two regimes, never mixed}
+\label{sec:regimes}
+\begin{itemize}
+\item \textbf{Mode I --- Native on-manifold model.} Product-manifold flow matching with the
+pullback physics of \S\ref{sec:pullback}, scoped strictly as \emph{architectural
+validation}. Its receipts are low-resolution and short-horizon (Chapter~4) and are
+reported as such.
+\item \textbf{Mode II --- Scale-locked external foundation video.} External pretrained video
+and image models supply appearance inside this work's coordinate, solid and scale-lock
+gates (Chapters~2, 3 and 5).
+\end{itemize}
+No table in this monograph pools a Mode~I figure with a Mode~II figure.
+
+\subsection{Data provenance bitmask}
+\label{sec:provenance}
+Every table row and every receipt carries one of four tags: \ptag{REAL_SENSOR} (physical
+capture); \ptag{OPEN_GIS} (open government geospatial data); \ptag{EPHEMERAL_STREAM}
+(session-only third-party tiles, never persisted); \ptag{SYNTHETIC_FIXTURE} (generated).
+Synthetic and physical runs are never aggregated, and rows with different tags are never
+pooled. A provenance tag is part of the claim, not an annotation to it: a row without a
+tag is not published here.
+
+\subsection{Evidence tiers and the framing rule}
+\label{sec:tiers}
+The table below reproduces the four tiers. The framing rule is one sentence:
+\emph{the credibility of this work rests on what it declines to claim}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lp{5.0cm}p{6.8cm}@{}}
+\toprule
+Tier & Meaning & What it requires \\
+\midrule
+\texttt{formally-proved} & Machine-checked in Lean~4 with zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}. & A passing \texttt{sh sample/check.sh} run, and the theorem statement recorded in \texttt{sample/RiemannWorldProofs.lean}. \\
+\texttt{hardware-benchmarked} & Measured, with a receipt file whose SHA-256 is listed. & The receipt exists, is hashed, and the scope note in the row is carried into the text. \\
+\texttt{visually-verified} & Confirmed by inspecting a rendered artifact. & The artifact is named and its limitation is stated. \\
+\texttt{candidate} & Asserted by design or by an unlocated receipt. \emph{Not} a measured result. & Must be labelled \texttt{candidate} wherever it appears, and must not be used as a claim limitation. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explicit non-claims}
+\label{sec:nonclaims}
+Table~\ref{tab:nonclaims} is the regime boundary in full. The headline items are: no
+newly pretrained base video model (N-01); no production factor-graph SLAM (N-02); no
+trimmed CAD kernel (N-03); no native MLX inference (N-04); no deployed Isaac Sim
+integration (N-05); no device driver (N-06); open-loop navigation is not safe (N-07);
+field sensor registration is unverified (N-08); no 4K evidence (N-10); no real-disocclusion
+portal performance (N-11).
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit non-claims \texttt{N-01}--\texttt{N-12}. These are claims the system does not make.}
+\label{tab:nonclaims}
+\small
+\begin{tabular}{@{}lp{13.4cm}@{}}
+\toprule
+ID & Non-claim \\
+\midrule
+\texttt{N-01} & Riemann-World\texttrademark{} does \textbf{not} supply a newly pretrained base text-to-video foundation model. \\
+\texttt{N-02} & It does \textbf{not} replace a production factor-graph LiDAR-inertial SLAM system. \\
+\texttt{N-03} & It does \textbf{not} provide a trimmed parametric or NURBS CAD kernel. \\
+\texttt{N-04} & It does \textbf{not} provide native MLX diffusion inference. \\
+\texttt{N-05} & It does \textbf{not} provide a deployed Isaac Sim integration. \\
+\texttt{N-06} & It does \textbf{not} provide a device driver. \\
+\texttt{N-07} & Open-loop navigation is \textbf{not} safe: 27 wall penetrations occur before correction (M-15). \\
+\texttt{N-08} & Field JT128 registration is \textbf{not} verified (M-34, M-36). \\
+\texttt{N-09} & The 290-test receipt is historical and must not be quoted as the current suite size; the current tree is certified by \texttt{T-07}. \\
+\texttt{N-10} & No 4K evidence is claimed (\texttt{U-11}). \\
+\texttt{N-11} & No real-disocclusion portal performance is claimed (M-30). \\
+\texttt{N-12} & The bridge test establishes neither physical sensor precision nor motion performance (M-32). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparative taxonomy}
+\label{sec:taxonomy}
+Table~\ref{tab:taxonomy} places this work against four adjacent approaches using a
+three-column template: where prior art beats this work, what this adds, and what it costs.
+The table is qualitative and carries no numeric claims. \S\ref{sec:related} returns to the
+same four comparisons equation by equation.
+
+\begin{table}[p]
+\centering
+\caption{Comparative taxonomy. Qualitative only; no numeric claims.}
+\label{tab:taxonomy}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.2cm}p{3.5cm}p{4.0cm}p{4.0cm}@{}}
+\toprule
+Approach & Where prior art beats this & What this adds & What it costs \\
+\midrule
+End-to-end video-latent diffusion & Appearance richness, motion realism, one model trained on web-scale video; nothing here generates comparable imagery. & A metric frame, positive-definite covariance state, watertight solids and a projective gate that an external generator can be run inside; every pixel carries a provenance tag. & The substrate has no appearance model of its own (N-01); the gate may refuse output (abstain); it needs FP64 anchors alongside FP16 latents. \\
+3D-cache-conditioned video loops & Real-time rendering of one scene and photometric fidelity far beyond anything measured here. & FP16-safe coordinates resolved to about 2\,mm per-axis RMS at 10\,m inside the active chart; covariance evolution that cannot leave the positive-definite cone; cache permanence measured rather than assumed. & Covariances live on a manifold and are carried as FP32 factors; the 0-degree 100\,dB cache-identity figure is withdrawn as a quality claim (M-16); no 4K result (N-10). \\
+Manifold-native latent engines & Fully learned geometry and end-to-end training on the manifold. & A planetary geodetic anchor (ECEF to ENU in FP64), a product of sphere, hyperboloid and $SE(3)$ factors with a machine-checked trajectory identity (F-21), and a provenance rule for conditioning. & Mode~I receipts are short-horizon and low-resolution and validate architecture only; no visual-quality claim; the 32-dimensional product manifold is not formalised as a manifold. \\
+LiDAR-visual SLAM & Real-time pose estimation, field-proven robustness and mature factor-graph tooling; this work does not replace it (N-02). & A generative loop held inside a metric frame, solid compilation of scans, and provenance-tagged admission of constraints into a metric state. & No real-time control claim; open-loop navigation is not safe (N-07); field registration is unverified (N-08); offline LIO error is reported on synthetic or fixture data only (M-36). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Threats to validity}
+\label{sec:threats}
+\S\ref{sec:threats2} develops the threats to validity. Two structural ones are flagged here
+because they qualify every receipt. First, the private tree is not at a clean commit:
+\texttt{PRIVATE-CORE} sits at commit \texttt{ee9b7b9} with 44 uncommitted modifications,
+and \texttt{PRIVATE-PHASES13-15} is not a git checkout but a patch-based candidate (P-01).
+Second, suite receipts are historical: the same root directory collected 290, 348, 543 and
+563 items as the candidate tree and the plugin configuration changed, so the counts are not
+comparable, and the tree being published is certified only by the 2026-12-24 run of 563
+tests (T-05, T-07).
+
+% ======================================================================
+\section{Multi-chart geodetic atlas and Riemannian 4D Gaussian surfels}
+\label{sec:atlas}
+
+\subsection{The four-way ablation, stated first}
+\label{sec:ablation}
+A single headline figure conflates two independent stages: removing the planetary-scale
+error of Earth-centred coordinates, and changing the precision of the residual local
+coordinate. The four-way ablation separates them. Table~\ref{tab:ablation} reports 3-D RMS
+positional error in millimetres for four representations at six distances (M-46,
+\texttt{verifier/geodetic\_ablation.py}); the script's raw-ECEF figure differs from the
+private receipt's $4.1116\times10^{6}$\,mm because the two use different rounding and
+sampling. Figure~\ref{fig:ablation} plots the same four series on log-log axes.
+
+\begin{table}[htbp]
+\centering
+\caption{Four-way geodetic ablation: 3-D RMS positional error in millimetres (M-46). All rows \ptag{SYNTHETIC_FIXTURE}; no row is pooled with any other provenance tag.}
+\label{tab:ablation}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Distance & raw ECEF BF16 & plain ENU FP16 & plain ENU FP32 & contracted FP16 & Provenance \\
+\midrule
+0.5\,m & $1.176\times10^{7}$ & 0.0917 & 0.000011 & 0.1089 & \ptag{SYNTHETIC_FIXTURE} \\
+10\,m & $1.176\times10^{7}$ & 2.1780 & 0.000267 & 2.0825 & \ptag{SYNTHETIC_FIXTURE} \\
+26\,m & $1.176\times10^{7}$ & 5.3645 & 0.000658 & 5.3733 & \ptag{SYNTHETIC_FIXTURE} \\
+100\,m & $1.176\times10^{7}$ & 21.0287 & 0.002557 & 105.1076 & \ptag{SYNTHETIC_FIXTURE} \\
+1\,km & $1.177\times10^{7}$ & 231.6726 & 0.018849 & 10{,}705.6730 & \ptag{SYNTHETIC_FIXTURE} \\
+50\,km & $9.399\times10^{6}$ & 10{,}656.5834 & 1.051739 & $8.852\times10^{9}$ & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_2_1_geodetic_ablation.pdf}
+\caption{Four-way geodetic ablation on log-log axes: 3-D RMS positional error in
+millimetres against distance (M-46). Written by
+\texttt{verifier/plot\_geodetic\_ablation.py} from the same computation as the receipt;
+all rows \ptag{SYNTHETIC_FIXTURE}.}
+\label{fig:ablation}
+\end{figure}
+
+\paragraph{What each stage buys.} \textbf{FP64 origin subtraction alone removes the
+planetary-scale error.} Raw ECEF in BF16 and plain ENU in FP16 differ by seven orders of
+magnitude at every distance, and the whole of that difference is the subtraction. The
+contraction changes 10\,m precision by 4.6\% against plain ENU in FP16, ties it at 26\,m,
+and is worse beyond that in a single chart (105.1076\,mm against 21.0287\,mm at 100\,m;
+$8.852\times10^{9}$\,mm against 10{,}656.5834\,mm at 50\,km). Its justification is therefore
+\emph{not} raw precision: it is bounded tensor magnitude inside $\lVert\mathbf{u}\rVert<2$,
+overflow immunity for low-precision blocks, the fixed-anchor depth encoding of
+\S\ref{sec:horizon}, and mantissa allocation matched to optical disparity. Any sentence
+attributing the planetary-scale error reduction to the contraction is wrong.
+
+\subsection{The contraction and its Jacobian}
+\label{sec:contraction}
+The geodetic-to-local conversion (\citep{nima2000wgs84}) produces ECEF coordinates, which are
+subtracted in FP64 to a local ENU chart and then contracted radially into the ball
+$B_2(0)$:
+\begin{equation}
+\tilde r=\frac{\lVert\mathbf{x}_{enu}\rVert}{r_0},\qquad
+\mathbf{u}=
+\begin{cases}
+\mathbf{x}_{enu}/r_0,&\tilde r\le 1,\\
+(2-1/\tilde r)\,\hat{\mathbf{x}}_{enu},&\tilde r>1,
+\end{cases}
+\label{eq:contraction}
+\end{equation}
+with $r_0=25$\,m and $\lVert\mathbf{u}\rVert<2$, stored in IEEE binary16. The radial
+profile has the explicit inverse
+\begin{equation}
+\varphi_{r_0}^{-1}(u)=
+\begin{cases}
+r_0\,u,&0\le u\le 1,\\
+r_0/(2-u),&1<u<2.
+\end{cases}
+\label{eq:inverse}
+\end{equation}
+Writing $f(r)=2-r_0/r$ so that $\mathbf{u}=f(r)\hat{\mathbf{x}}$,
+\begin{equation}
+J_\varphi(\mathbf{x})=\frac{f(r)}{r}I+
+\Bigl(\frac{f'(r)}{r^2}-\frac{f(r)}{r^3}\Bigr)\mathbf{x}\mathbf{x}^{\top}
+=\frac{f(r)}{r}\bigl(I-\hat{\mathbf{x}}\hat{\mathbf{x}}^{\top}\bigr)
++f'(r)\,\hat{\mathbf{x}}\hat{\mathbf{x}}^{\top},
+\qquad f'(r)=\frac{r_0}{r^2}.
+\label{eq:jacobian}
+\end{equation}
+The rank-one coefficient is $f'(r)/r^2-f(r)/r^3$; the form $f'(r)/r-f(r)/r^2$ is off by a
+factor of $1/r$ and is recorded as a corrected defect in \S\ref{sec:failures}. At the seam
+$r=r_0$ we have $f(r_0)=1$ and the rank-one coefficient vanishes, so $J_\varphi=I/r_0$,
+agreeing with the inner branch; as $r\to\infty$, $J_\varphi\to 0$.
+
+\lb{F-15}{prevents a covariance pushforward and a second-order pullback from using a
+Jacobian whose rank-one coefficient is wrong by $1/r$ away from the seam --- the error that
+validation at the seam alone cannot see.} The map is $C^1$ but \textbf{not} $C^2$ across
+the seam $\lVert\mathbf{x}_{enu}\rVert=r_0$, which matters because second-order pullback
+derivatives see a bounded jump there; the machine-checked form covers $C^1$, the explicit
+Fr\'echet derivative at every $x$, the homeomorphism onto $B_2(0)$, and $\neg C^2$ at one
+seam point (\texttt{\#print axioms}: \texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}).
+
+\subsection{Chart handoffs and birth-chart anchoring}
+\label{sec:handoff}
+Charts hand off every $0.5\,r_0$. A splat retains its birth-chart FP64 origin, so
+re-quantisation across handoffs does not accumulate. The precision condition is stated
+with its condition attached: sub-2\,mm per-axis FP16 RMS holds \textbf{within the active
+near-field workspace} (the active chart, $\lVert\mathbf{x}_{enu}\rVert\le r_0$) at 10\,m, and
+is transported across long trajectories by FP64-anchored handoffs; it is never a
+single-chart claim to 50\,km. Single-chart FP16 fails beyond the workspace radius by
+design: 11{,}894.9075\,mm at 1\,km and 24{,}399{,}302.2017\,mm at 50\,km (M-04,
+Table~\ref{tab:precision}).
+
+\subsection{Log-Cholesky, affine-invariant evolution, congruence pushforward}
+\label{sec:spd}
+\begin{equation}
+\Sigma=L L^{\top},\quad L_{ii}=\exp(d_i),\quad
+\Sigma(t)=\exp_{\Sigma_0}(tV),\quad
+\tilde\Sigma=J_\varphi(\boldsymbol\mu)\,\Sigma\,J_\varphi(\boldsymbol\mu)^{\top}.
+\label{eq:spd}
+\end{equation}
+For $\mathbf{x}\neq\mathbf{0}$ and full-rank $J$,
+$\mathbf{x}^{\top}(J\Sigma J^{\top})\mathbf{x}=(J^{\top}\mathbf{x})^{\top}\Sigma(J^{\top}\mathbf{x})>0$.
+
+\lb{F-18}{prevents a covariance parameterisation that silently leaves the positive-definite
+cone: the log-Cholesky map is a bijection onto that cone, so every stored $(L,d)$ is a
+valid covariance.}
+\lb{F-10}{prevents a congruence pushforward from leaving the cone when the chart Jacobian
+is full rank: positive-definiteness is preserved at arbitrary finite dimension.}
+\lb{F-19}{prevents an \textquotedblleft affine-invariant\textquotedblright{} evolution whose
+curve does not start at the recorded $\Sigma_0$, whose derivative at the start is not $V$,
+or that fails to commute with a change of basis.} The affine-invariant metric and geodesic
+distance are not formalised (\citep{moakher2005spdmean}). The surrounding literature is the
+Riemannian framework for tensor computing \citep{pennec2006riemannian}, log-Euclidean calculus
+\citep{arsigny2006logeuclidean} and Cholesky-based SPD geometry \citep{lin2019logcholesky}; what
+is formalised here is the cone, the bijection and the curve, not the metric.
+
+\subsection{Surfel flattening and wide-field ingestion}
+\label{sec:surfels}
+Surfel flattening is performed against the SDF, with Kannala-Brandt fisheye
+\citep{kannala2006generic} and equirectangular 3DGUT ingestion \citep{wu20253dgut} on the
+raster path (\citep{kerbl2023gaussiansplatting}).
+Provenance: ARKit and RGB-D captures are \ptag{REAL_SENSOR}; synthetic bundles are
+\ptag{SYNTHETIC_FIXTURE} and are never pooled with them.
+
+\subsection{Results}
+\label{sec:atlasresults}
+Table~\ref{tab:handoff} summarises the handoff and corridor run; Table~\ref{tab:precision}
+reports representation precision and the two controls that bound it. Figure~\ref{fig:ablation} is the graphical form of Table~\ref{tab:ablation}; the script
+writes it from the same computation and prints the crossover at 26\,m.
+
+\begin{table}[htbp]
+\centering
+\caption{Handoff and corridor summary, two independent runs (M-05--M-10). Ranges are published where the runs differ; no confidence interval is claimed from two runs.}
+\label{tab:handoff}
+\small
+\begin{tabular}{@{}p{4.3cm}p{7.2cm}ll@{}}
+\toprule
+Quantity & Value & Claim & Provenance \\
+\midrule
+Chart handoff representation error & max $2.734\times10^{-4}$\,mm over 8{,}000 handoffs; coverage delta 0.0 & M-05 & \ptag{SYNTHETIC_FIXTURE} \\
+Corridor roam & 60.0\,m, 24 steps, 5 charts, 4 handoffs, 0 penetrations (SDF $\le 0$) & M-06 & \ptag{SYNTHETIC_FIXTURE} \\
+Corridor minimum SDF clearance & 1.6000\,m (run A) / 1.4085\,m (run B) & M-07 & \ptag{SYNTHETIC_FIXTURE} \\
+Corridor local FP16 coordinate RMS & 1.1556\,mm (A) / 1.1575\,mm (B); gate $<2.0$\,mm & M-08 & \ptag{SYNTHETIC_FIXTURE} \\
+Geodesic versus straight-line cost & 129.83$\times$ (A) / 145.03$\times$ (B) & M-09 & \ptag{SYNTHETIC_FIXTURE} \\
+$SE(3)^2$ actor orthogonality & max $|\det R-1|$ $2.38\times10^{-7}$ (A) / $3.58\times10^{-7}$ (B) & M-10 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Representation precision and the cache-identity control. The mean 3-D error and the per-axis RMS are different statistics (M-01); the 3-D RMS is $\sqrt3$ times the per-axis RMS. The 0-degree revisit PSNR is a byte-identical cache artifact and is never quoted as reconstruction quality (M-16).}
+\label{tab:precision}
+\small
+\begin{tabular}{@{}p{4.9cm}p{6.4cm}ll@{}}
+\toprule
+Quantity & Value & Claim & Provenance \\
+\midrule
+Multi-chart FP16 at 0.5\,m & mean 3-D error 0.1016\,mm; per-axis RMS 0.0645\,mm & M-02 & \ptag{SYNTHETIC_FIXTURE} \\
+Multi-chart FP16 at 10\,m & mean 3-D error 1.9632\,mm; per-axis RMS 1.2158\,mm; 3-D RMS 2.1058\,mm & M-01 & \ptag{SYNTHETIC_FIXTURE} \\
+Independent verifier, 3-D RMS at 10\,m & 2.0733\,mm & M-45 & \ptag{SYNTHETIC_FIXTURE} \\
+Raw BF16 ECEF, mean 3-D error & 4{,}111{,}645.19\,mm at 0.5\,m; 4{,}111{,}652.78\,mm at 10\,m & M-03 & \ptag{SYNTHETIC_FIXTURE} \\
+Single-chart FP16 & 11{,}894.9075\,mm at 1\,km; 24{,}399{,}302.2017\,mm at 50\,km & M-04 & \ptag{SYNTHETIC_FIXTURE} \\
+360-degree pan, 0-degree revisit & RGB PSNR 100.00\,dB; depth RMSE 0.0000\,m (cache identity) & M-16 & \ptag{SYNTHETIC_FIXTURE} \\
+360-degree pan, 180 degrees & cache opacity 0.000 to 0.875; consolidated PSNR 34.48/34.49\,dB; Gaussians 295 to 1,818 & M-17 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scope and non-claims}
+\label{sec:atlasscope}
+The handoff figure is representation precision only: the replay has no packet timing and
+records \texttt{trusted\_metric\_depth=false} (M-05). Corridor clearance is a two-run range
+(M-07). The geodesic cost ratio is a cost comparison, not navigation quality (M-09).
+Single-chart FP16 fails beyond the workspace radius by design (M-04). The frozen-geometry
+SH3 relighting palette is \texttt{candidate}: no such module exists in either private tree
+at authoring time (\texttt{U-15}).
+
+% ======================================================================
+\section{Lorentz scene graphs, sharded reverse-CAD and physical barriers}
+\label{sec:lorentz}
+
+\subsection{The spatial-only hyperboloid}
+\label{sec:hyperboloid}
+\begin{equation}
+\mathcal{L}_K^{n}=\bigl\{\mathbf{x}\in\mathbb{R}^{n+1}:
+-x_0^2+\lVert\mathbf{x}_s\rVert^2=-K,\ x_0>0\bigr\},\qquad
+x_0=\sqrt{\lVert\mathbf{x}_s\rVert^2+K}.
+\label{eq:lorentz}
+\end{equation}
+The spatial-only representation is used so that BF16 execution cannot divide by zero at a
+Poincar\'e-ball boundary: $x_0$ is reconstructed, never stored. The model is the Lorentz
+hyperboloid of \citep{nickel2018lorentz}, used here in its spatial-only form.
+
+\subsection{Hierarchy and entailment cones}
+\label{sec:cones}
+Five levels: \texttt{Region} $\to$ \texttt{Block/Road} $\to$ \texttt{Building/Terrain}
+$\to$ \texttt{Object} $\to$ \texttt{Functional Part}, embedded on $\mathcal{L}_K^{32}$.
+
+\lb{F-20}{prevents a hyperbolic embedding whose entailment relation is not transitive, or
+whose distance is not a metric, from being used as a hierarchy.} The hyperboloid is a
+metric space with the \texttt{arcosh} distance and the entailment cones form a preorder on
+the domain $\kappa\le\lVert\mathbf{x}_s\rVert$, where the half-aperture is defined; the
+domain restriction is mandatory, not convenient (\citep{ganea2018entailment}). Adjacent
+hyperbolic scene-graph work \citep{wang2026hsg} is not compared here; the formalised object is
+the cone preorder.
+
+\subsection{Planarity-weighted Scan-to-CAD and sharding}
+\label{sec:sculta}
+Surfel-planarity weight $w_i=1-\sigma_{min}/\sigma_{max}$ compiles weighted scans into
+sharded B-Rep scripts; exports are \texttt{.glb}, \texttt{.step} and \texttt{.svg} (M-25).
+\textbf{Scope:} solidification is restricted to planar and cylindrical shells and rigid
+props; freeform and organic surfaces stay in the 4DGS plus voxel-SDF representation. The
+sharding rule and the native compiler are withheld, and sharding under 128 statements is
+\texttt{candidate} (\texttt{U-13}). UsdPhysics export is \texttt{candidate} (\texttt{U-14}).
+
+\subsection{Differentiable barriers}
+\label{sec:barriers}
+The $6\times6$ barrier tensor and analytical CSG SDF overlays are kept \texttt{jvp}-safe so
+that a collision term contributes derivatives to the same forward-mode pass that the
+pullback physics of \S\ref{sec:pullback} uses. No receipt in this package measures the
+barrier tensor's effect on a trajectory, and no performance claim is made for it.
+
+\subsection{Fixed-anchor depth encoding}
+\label{sec:horizon}
+\begin{equation}
+I=1-0.5\,u(z),
+\label{eq:anchor}
+\end{equation}
+where $u(z)$ is the contracted radial coordinate of depth. Measured horizon shift is
+$0.000000$\,mm over a 15\,m to 5{,}000\,m jump with $r_0=25$\,m, against a naive min--max
+shift of 0.3816 intensity (M-19, \ptag{SYNTHETIC_FIXTURE}).
+
+\subsection{Results}
+\label{sec:lorentzresults}
+\begin{table}[htbp]
+\centering
+\caption{Scene-graph and Sculta stage gates (M-24, M-25, M-26). The temporal error is published alongside the hole-reduction figure.}
+\label{tab:sculta}
+\small
+\begin{tabular}{@{}p{3.4cm}p{8.2cm}ll@{}}
+\toprule
+Stage & Value & Claim & Provenance \\
+\midrule
+360-degree blind-spot completion & $+365$ Gaussians ($278\to643$); hole fraction $0.6725\to0.2661$; seam $L_1=0.0$; Huber anchor MAE 0.2924\,mm & M-24 & \ptag{SYNTHETIC_FIXTURE} \\
+Sculta director stage & $z$ error 0.000191\,mm (gate $<1$\,mm); horizon shift 0.0; watertight; 0 non-manifold edges; 9 canonical nodes; exports \texttt{.glb}, \texttt{.step}, \texttt{.svg} & M-25 & \ptag{SYNTHETIC_FIXTURE} \\
+Seeded-surfel hole reduction & 10{,}544 holes versus paired baseline 215{,}659 (95.11\%); newly unfilled 0; 16/16 checks true; temporal TAE 60.84\,mm & M-26 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The blind-spot completion is one $96\times48$ equirectangular keyframe in offline SH360
+mode with float16 means, not a multi-panorama result (M-24). The seeded-surfel reduction
+is not a temporal-accuracy claim: its temporal absolute error is 60.84\,mm (M-26). The
+director stage is a stage-composition gate run on backend \texttt{sculta\_server}, not a
+general CAD-quality claim (M-25).
+
+\subsection{Scope and non-claims}
+\label{sec:lorentzscope}
+The stage gate is one configuration, not general CAD quality. Thin-wall and arched-portal
+fidelity is not claimed: the portal receipt leaves $p_{99}$ at 733.95\,mm and
+2{,}226.875\,mm (M-30). A 360-degree pan at 0 degrees reports 100.00\,dB, which is a cache
+identity and not a reconstruction (M-16).
+
+% ======================================================================
+\section{Product-manifold latent flow matching and non-harmonic encodings}
+\label{sec:flow}
+
+\subsection{The product manifold and the objective}
+\label{sec:product}
+\begin{equation}
+\mathcal{M}=\bigl(\mathbb{S}^{D_{vis}-1}\bigr)^{4}\times\mathcal{L}_K^{32}\times\mathrm{SE}(3)^{K},
+\qquad
+z_t=\exp_{z_0}\!\bigl(t\log_{z_0}(z_1)\bigr),\quad
+u_t=\frac{1}{1-t}\log_{z_t}(z_1).
+\label{eq:product}
+\end{equation}
+with the conditional flow-matching objective
+$\mathcal{L}_{CFM}=\mathbb{E}\lVert v_\theta(z_t,t)-u_t\rVert^2$
+(\citep{lipman2023flowmatching}).
+
+\lb{F-21}{prevents a flow-matching step whose tangent velocity is not the one the
+trajectory equation defines: the componentwise identity holds on the sphere (away from the
+antipodal cut locus), on the hyperboloid (no restriction) and on $SO(3)$ as a
+left-trivialised body velocity for rotation angle below $\pi$.} The 32-dimensional product
+manifold as a manifold, SE(3) screw curves and the measure-theoretic CFM equivalence are
+not formalised.
+
+\subsection{Cayley drift, and what unitarity does not bound}
+\label{sec:cayley}
+\begin{equation}
+A=B-B^{\top},\qquad
+U(\Delta t)=\Bigl(I-\tfrac12\Delta t\,A\Bigr)^{-1}\Bigl(I+\tfrac12\Delta t\,A\Bigr).
+\label{eq:cayley}
+\end{equation}
+If $(I-\tfrac12\Delta t A)\mathbf{y}=(I+\tfrac12\Delta t A)\mathbf{z}$ then
+$\mathbf{y}-\mathbf{z}=\tfrac12\Delta t\,A(\mathbf{y}+\mathbf{z})$, hence
+\begin{equation}
+\lVert\mathbf{y}\rVert^2-\lVert\mathbf{z}\rVert^2=
+\langle\mathbf{y}-\mathbf{z},\mathbf{y}+\mathbf{z}\rangle=
+\tfrac12\Delta t\,\langle A(\mathbf{y}+\mathbf{z}),\mathbf{y}+\mathbf{z}\rangle=0,
+\label{eq:cayleyproof}
+\end{equation}
+because a skew-symmetric form vanishes on its own argument.
+
+\lb{F-11}{prevents the Cayley step from failing to be orthogonal in exact arithmetic at
+arbitrary finite dimension.}
+\lb{F-17}{prevents solver residuals from being amplified across a rollout: the $k$-step
+closure in $SO(n)$ and the backward-error bound accumulate residuals additively.}
+The semigroup law is false for the Cayley transform and is neither claimed nor proved; the
+backward-error bound is real-arithmetic and does not model IEEE-754.
+
+\paragraph{Explicit non-claim.} Unitarity bounds latent vector energy, \emph{not} semantic or
+metric drift over long rollouts. Measured raw relative drift is $1.06096\times10^{-5}$ and
+$1.62721\times10^{-5}$ over 100 steps (M-13), and a renormalisation step exists whose effect
+is reported (M-14). Exact conservation is a theorem (F-05, F-11), not a measurement.
+
+\paragraph{Systems choice.} A block-$2\times2$ Givens parameterisation of the skew generator
+preserves exact unitarity in $\mathcal{O}(D)$ arithmetic against $\mathcal{O}(D^3)$ for a
+dense solve (\citep{hairer2006geometric}). \textbf{Status:} design claim, not a receipt in
+this package.
+
+\subsection{The positional encoding, de-conjectured}
+\label{sec:encoding}
+The frequency table is the first 16 zeta zero ordinates normalised by the first,
+concatenated with $\ln p_k$ for the first 16 primes. \textbf{Both halves are public
+mathematics.}
+
+\paragraph{Historical provenance, not a claim.} The zeta half originates from the
+Montgomery--Odlyzko programme (\citep{montgomery1973paircorrelation,odlyzko1987spacings}), which is asymptotic,
+conditional on the Riemann Hypothesis, and silent about a finite table. \textbf{This
+monograph makes no GUE or random-matrix claim}, and no claim about the linear independence
+of the ordinates, which is open. The provenance remark sits outside the evidence tiers
+(\texttt{U-18}).
+
+\paragraph{What is claimed and proved (F-14).} The logarithms of the primes are linearly
+independent over $\mathbb{Q}$ (\citep{hardywright2008numbers}); a two-log-prime rotary
+encoding is injective where power-of-two Fourier features are periodic (\citep{su2021roformer});
+and the separable axial-floor identity explains the measured 0.72--0.76 sidelobe floor
+from the 0.2003 diagonal peak: for an axis-separable encoding a shift along one axis leaves
+two thirds of the vector unchanged, so $C(\Delta,0,0)=\tfrac23+\tfrac13 C_{1D}(\Delta)$, which
+at $C_{1D}=0.2003$ gives $22003/30000=0.7334$.
+\lb{F-14}{prevents a positional encoding from being claimed injective where a power-of-two
+Fourier feature is periodic, and prevents the axial sidelo-be floor from being misread as a
+frequency-set defect.}
+
+\paragraph{A disclosed defect.} The combined table is not uniformly separated --- minimum
+pairwise gap 0.013669 against 0.105042 inside the zeta half alone, six cross-bank gaps
+below 0.05, and a closest approach of 0.0295\% to an exact second harmonic --- so no
+clustering claim is made, and no GUE claim is made (\texttt{FAILURE-SHOWCASE.md} \S23).
+
+\subsection{Pullback physics and the $C^1$ boundary}
+\label{sec:pullback}
+Physical metric terms are pulled back in a forward-mode \texttt{jvp} at $\mathcal{O}(1)$
+Jacobian memory. \textbf{Scope:} the pulled-back object is positive semi-definite in
+general, not a Riemannian metric. The $C^1$-not-$C^2$ seam of \S\ref{sec:contraction} is
+exactly the regularity boundary this regulariser sees. No receipt in this package measures
+a pullback-physics result.
+
+\subsection{Results}
+\label{sec:flowresults}
+\begin{table}[htbp]
+\centering
+\caption{Positional-encoding far-field sidelobes (M-11, M-12). Suppression is diagonal only; the axial floor is structural.}
+\label{tab:sidelobes}
+\footnotesize
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Encoding & Diagonal peak & Axial peak & Diagonal mean & Claim & Provenance \\
+\midrule
+Power-of-two Fourier & 1.0000 & --- & 0.1551 & --- & \ptag{SYNTHETIC_FIXTURE} \\
+Zeta zeros + log primes & 0.2003 & 0.7587 & 0.0464 & M-11, M-12 & \ptag{SYNTHETIC_FIXTURE} \\
+Log primes (matched BF16) & 0.1620 & 0.7244 & --- & M-12 & \ptag{SYNTHETIC_FIXTURE} \\
+Log primes (RMS) & 0.1631 & 0.7289 & --- & M-12 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Cayley drift and energy (M-13, M-14), with the float64 verifier control (M-44). The exact-conservation rows are theorems (F-05, F-11), not measurements.}
+\label{tab:cayley}
+\small
+\begin{tabular}{@{}p{4.4cm}p{6.1cm}ll@{}}
+\toprule
+Quantity & Value & Claim & Provenance \\
+\midrule
+Cayley raw relative norm drift, 100 steps & $1.06096\times10^{-5}$ (run A) / $1.62721\times10^{-5}$ (run B) & M-13 & \ptag{SYNTHETIC_FIXTURE} \\
+Renormalised visual energy, 100 steps & 4.00132 to 3.99993, max drift 0.007011 (A); 3.99962 to 4.00088, max drift 0.004549 (B) & M-14 & \ptag{SYNTHETIC_FIXTURE} \\
+Float64 verifier control & max per-step relative norm drift $3.671\times10^{-16}$; max $|U^{\top}U-I|$ $8.882\times10^{-16}$ & M-44 & \ptag{SYNTHETIC_FIXTURE} \\
+Exact arithmetic (theorem) & $\lVert U\mathbf{z}\rVert=\lVert\mathbf{z}\rVert$; $U^{\top}U=I$ & F-05, F-11 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Suppression is diagonal only: the far-field diagonal peak falls from 1.0000 to 0.2003
+(4.99$\times$) and the diagonal mean from 0.1551 to 0.0464, while axial sidelobes remain at
+0.7587 (zeta), 0.7244 (log) and 0.7289 (log-RMS) (M-11, M-12). The actor group orthogonality
+residual is $|\det R-1|$ $\le 3.58\times10^{-7}$ across both runs (M-10).
+
+\subsection{Scope and non-claims}
+\label{sec:flowscope}
+Mode~I receipts are short-horizon and low-resolution; they validate architecture, not visual
+quality. The encoding's channel assignment, normalisation constant and Selberg-bridge weights
+are withheld. Mode~II appearance comes from external models and is gated by Chapter~5, never
+presented as native synthesis.
+
+% ======================================================================
+\section{Spatiotemporal scale-lock, off-axis frustums and gated consolidation}
+\label{sec:scalelock}
+
+\subsection{The Sim(3) ambiguity and the harmonic lock}
+\label{sec:sim3}
+Monocular depth and diffusion-baked venues exist only up to the similarity ambiguity
+$\mathbf{X}\sim sR\mathbf{X}+\mathbf{t}$. The scale-lock uses Huber iteratively reweighted
+least squares \citep{huber1964robust},
+\begin{equation}
+\rho_\delta(r)=
+\begin{cases}
+r^2/2,&|r|\le\delta,\\
+\delta(|r|-\delta/2),&|r|>\delta,
+\end{cases}
+\qquad
+\nabla^2_{(x,y,t)}s=0,
+\label{eq:huber}
+\end{equation}
+with a $(2+1)D$ Dirichlet harmonic lock on the log scale field $s$. Table~\ref{tab:huber}
+reports the pinned-target error and the anchor statistics together; neither may be quoted
+without the other.
+
+\begin{table}[htbp]
+\centering
+\caption{Huber scale-lock with anchor statistics (M-20, M-21). The pinned 1.0673\,mm figure is published with the anchor MAE 477.752\,m and RMSE 2{,}183.703\,m.}
+\label{tab:huber}
+\small
+\begin{tabular}{@{}p{4.4cm}p{7.2cm}ll@{}}
+\toprule
+Quantity & Value & Claim & Provenance \\
+\midrule
+Pinned target depth error & 1.0673\,mm (0.0219\%) under injected affine (scale 3.25, shift 0.14) plus 10\% outliers; gate $<5$\,mm & M-20 & \ptag{SYNTHETIC_FIXTURE} \\
+Anchor statistics & anchor MAE 477.752\,m; RMSE 2{,}183.703\,m over 16{,}150 anchors, disparity mode; fitted scale 0.3077, shift $-0.0431$ & M-21 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Provenance-masked boundary conditions}
+\label{sec:pinset}
+Only \ptag{REAL_SENSOR} depths and watertight B-Rep depths enter the Dirichlet pin set.
+Generated fill carries a provenance bit and \textbf{may never become a hard metric anchor}:
+it can be conditioned on, rendered and composited, but it cannot pin the harmonic scale
+field. When anchor coverage falls below threshold the gate abstains rather than passing.
+
+\subsection{Off-axis collinear frustums}
+\label{sec:frustum}
+\begin{equation}
+K_{roi}R_{w2c}=S_{crop}K_{master}R_{w2c},
+\qquad
+Z_1/Z_2=(v_2-v_h)/(v_1-v_h).
+\label{eq:frustum}
+\end{equation}
+
+\lb{F-16}{prevents an ROI crop from being treated as an arbitrary resampling: camera-frame
+depth is identical through master and ROI intrinsics under a rotation, an ROI pixel ray is
+the matching master sub-rectangle ray, the level-sensor vertical vanishing point is at
+infinity, and --- the negative result --- shifting $c_y$ does \textbf{not} remove a finite
+vertical vanishing point on a pitched camera, which is why the rectification homography
+$H=K_{\text{shift}}R_{\text{pitch}}(\theta)^{\top}K^{-1}$ is needed.} The rectification
+homography is described, not claimed. Ideal continuous pinhole only: no ray-cone or
+visibility equivalence, occlusion ordering, lens distortion or resampling is proved.
+
+\subsection{The tri-state consistency gate}
+\label{sec:tristate}
+The gate has three outcomes: \texttt{accepted}, \texttt{rejected}, \texttt{abstain}.
+\textbf{Abstain is a first-class outcome, not a failure to decide}: it is the correct return
+when anchor coverage is below threshold, when the pin set is empty or provenance-masked, or
+when the residual lies above gate with coverage that cannot support a decision. A gate that
+returned only pass or fail would promote generated pixels to metric anchors by default.
+
+\subsection{Results}
+\label{sec:scalelockresults}
+\begin{table}[htbp]
+\centering
+\caption{Metric dimension gates at the stated $192\times128$ resolution (M-18, M-19, M-22, M-23), provenance-tagged. The metric gate is not a 4K result.}
+\label{tab:metric}
+\small
+\begin{tabular}{@{}p{4.1cm}p{7.2cm}ll@{}}
+\toprule
+Gate & Value & Claim & Provenance \\
+\midrule
+Pinhole pixel-to-metre back-projection & max dimension error 0.8333\% (gate $<2.0$\%); max depth error 0.937\,mm; Pl\"cker unit error $5.96\times10^{-8}$; orthogonality $1.30\times10^{-8}$ & M-18 & \ptag{SYNTHETIC_FIXTURE} \\
+Horizon shift & 0.000000\,mm over a 15\,m to 5{,}000\,m jump with $r_0=25$\,m; naive min--max shift 0.3816 intensity & M-19 & \ptag{SYNTHETIC_FIXTURE} \\
+Y-up 1:1 metre asset export & GLB $1.9997\times1.9997$\,m (0.0163\% error); USDA Y-up with \texttt{metersPerUnit}; 32-bit EXR AOV round-trip max absolute error 0.0 (\citep{openexr2023layout}) & M-22 & \ptag{SYNTHETIC_FIXTURE} \\
+ComfyUI workflow validity & 6/6 workflows valid (UI v0.4 and API); 9 registered Riemann nodes & M-23 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The metric dimension verification ran at $192\times128$ pixels, 16 frames, a 24\,mm lens on a
+$36\times24$\,mm sensor, with a dolly range of 7.0\,m to 3.0\,m (M-18). Workflow validity and
+the asset-export figures are structural checks, not render-quality claims (M-22, M-23). The
+metric gate is $192\times128$ and is never described otherwise.
+
+\subsection{Scope and non-claims}
+\label{sec:scalelockscope}
+No 4K result (N-10; \texttt{U-11}). No real-disocclusion portal performance (N-11; M-30). No
+unpinned monocular comparator: the 1{,}224.6\,mm unpinned figure has no located receipt and
+is \texttt{candidate} (\texttt{U-07}). The Dirichlet harmonic latency gate of $1024\times1024$
+under 60\,ms is asserted by a test, which records the pass and not a measured distribution
+(M-29).
+
+% ======================================================================
+\section{Verification trust boundary, empirical ablations and falsification}
+\label{sec:verif}
+
+\subsection{The trust boundary and the specification-to-float gap}
+\label{sec:trust}
+\paragraph{What the kernel guarantees.} Two Lean~4.36.0 layers \citep{demoura2021lean4} are
+verified, both with zero
+\texttt{sorry}, and both audited to depend only on \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The core layer, \texttt{sample/}, uses no Mathlib; \texttt{sh
+sample/check.sh} prints \texttt{OK: 0 sorry} and exits 0; it carries rows F-01--F-08. The
+Mathlib layer, \texttt{sample-mathlib/}, is pinned to Mathlib \citep{mathlib2020lean} \texttt{v4.36.0} (commit
+\texttt{fc4f59e5}): nine modules, 207 theorems and 88 lemmas, of which all 295 declarations
+were audited with \texttt{\#print axioms}; \texttt{sh sample-mathlib/check.sh} prints
+\texttt{OK: 0 sorry} and exits 0 with all nine modules wired in; it carries rows F-09--F-21.
+Lean itself is 4.36.0 (commit \texttt{611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}). Neither
+file contains \texttt{sorry}, \texttt{axiom}, \texttt{native\_decide}, \texttt{partial} or
+\texttt{unsafe}.
+
+What a machine-checked theorem means is narrow and exact: the kernel accepted a proof term
+of a stated formula, from the stated toolchain. It is a statement about the formal objects
+in the Lean files. The English claim that quotes it is a separate step, and the scope note
+that accompanies every row is where the step is declared. In particular, neither layer
+proves the following, and none of it is claimed: that the contraction is $C^2$ at any seam
+point, or $C^{1,1}$ (it is proved $C^1$, with an explicit Fr\'echet derivative at every $x$,
+a homeomorphism onto $B_2(0)$, and $\neg C^2$ at one seam point); the affine-invariant
+metric, geodesic distance or length minimisation; the 32-dimensional product manifold as a
+manifold, the port-Hamiltonian term, multi-axis rotation composition, SE(3) screw curves or
+the measure-theoretic CFM equivalence; the semigroup law for the Cayley transform (which is
+false); any IEEE-754 behaviour; the $\arcsin$ angular interpretation of the entailment cones,
+cone anti-symmetry, manifold or path-length structure, or the scene-graph hierarchy; any
+ray--cone or visibility equivalence, occlusion ordering, lens distortion, nonlinear warp or
+discretisation. Where a result holds at arbitrary finite dimension (F-10, F-11, F-12, F-13,
+F-17, F-18, F-20) it lives in the Mathlib layer; where it is a low-dimensional or algebraic
+model (a 2$\times$2 Gram form, a 3-parameter skew generator over $\mathbb{Q}$, a scalar radial
+profile) the scope note says so.
+
+\paragraph{The five trust assumptions a reviewer should apply.}
+\begin{enumerate}
+\item \textbf{Statement fidelity} --- does the Lean statement say what the English sentence
+says? \emph{Addressed by:} each row of the matrix records the theorem names verbatim, with a
+scope note of what is \emph{not} proved; the text quotes only the proved direction; and the
+independent verifier re-implements the published equations in the standard library so the two
+can be compared (\S\ref{sec:trust}). \emph{Residual:} the scope notes are a mitigation, not a
+proof that every English paraphrase is tight.
+\item \textbf{Model fidelity} --- does the Lean model match the system's state and
+arithmetic? \emph{Addressed by:} every restriction is named --- $\mathbb{Q}$-valued vectors,
+2$\times$2 Gram matrices, $3\times3$ Cholesky, unit-axis single-angle Rodrigues curves --- and
+a general result is cited only where it is proved at arbitrary finite dimension. \emph{Residual:}
+the covariance field, the 32-dimensional product structure, the barrier tensor and the data
+path are not formalised.
+\item \textbf{Code-to-Lean translation} --- does the shipped code agree with Lean?
+\emph{Addressed by:} the correspondence is by shared equations, recorded in the matrix, and
+measured by the independent stdlib verifier (M-44): contraction round trip max error
+$2.710\times10^{-13}$\,m; $C^1$ seam difference quotients converging to $1/r_0=0.04$\,m$^{-1}$;
+Cayley max per-step relative norm drift $3.671\times10^{-16}$ over 100 float64 steps with max
+$|U^{\top}U-I|=8.882\times10^{-16}$; hyperboloid invariant residual 0.0; horizon-ratio relative
+error $3.851\times10^{-14}$; frustum identity residual $2.274\times10^{-13}$. \emph{Residual:}
+the production engine is not extracted from Lean, and no theorem in this package is a theorem
+about the Python. The verifier demonstrates the published equations at sampled points, not the
+shipped code universally.
+\item \textbf{Transitive axiom checks} --- could a theorem rest on something unproved?
+\emph{Addressed by:} all 295 declarations audited with \texttt{\#print axioms}; the only
+axioms reported are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; no
+\texttt{axiom} declaration and no \texttt{native\_decide} appears. \emph{Residual:} the three
+standard axioms and the toolchain that checks them are trusted, as in any Lean development.
+\item \textbf{Kernel and sandbox integrity} --- is the checker what it claims to be?
+\emph{Addressed by:} pinned Lean and Mathlib commits, exit-0 check scripts, theorem statements
+recorded verbatim, and receipt hashes listed in \texttt{SHA256SUMS}; the published tree's suite
+is certified by the 2026-12-24 run (\texttt{T-07}). \emph{Not addressed:} the OS, the CPU, the
+compiler or a substituted kernel. A pinned version string is not a verified binary; a reviewer
+should rebuild in a clean sandbox.
+\end{enumerate}
+
+\paragraph{The specification-to-float gap.} Lean results are over exact rationals and reals,
+not IEEE-754. The gap has four visible components. (a) \emph{Rounding of arithmetic:} exact
+norm conservation is a theorem (F-05, F-11), while the measured raw relative drift over 100
+steps is $1.06096\times10^{-5}$ to $1.62721\times10^{-5}$ (M-13), with a renormalisation step
+whose effect is reported (M-14). (b) \emph{Transcendental evaluation:} the appearance of
+$\exp$ and $\log$ on curved factors is outside the Lean statements entirely. (c) \emph{The
+dtype map of Table~\ref{tab:protocol}:} a theorem about $n$-dimensional real matrices does not
+characterise binary16 storage, the float32 Cholesky, or the automatic FP32 fallback on
+\texttt{mps}; the protocol is the place where that mapping is fixed, and it is a discipline,
+not a proof. (d) \emph{Discharged hypotheses:} $r_0\neq0$, $\det L\neq0$, full rank, $\theta<\pi$,
+the excluded antipodal cut locus. The decidable form of the full-rank step is itself checked
+(\texttt{jacobian\_det\_neq\_zero}, F-18); the others are runtime preconditions.
+
+\paragraph{The differential harness that measures the gap.} \texttt{verifier/} re-implements the
+published equations in the standard library and is explicitly \emph{not} the production engine;
+its numbers need not match the private receipts (\texttt{M-44} scope). It measures the gap at
+three places. First, exact statements against float64: the M-44 residuals above, from
+$2.7\times10^{-13}$ down to 0.0. Second, float64 against float16 and bfloat16 storage: single-chart
+FP16 RMS $0.1099$\,mm at $0.5$\,m, $2.0733$\,mm at $10$\,m, $4.5856$\,mm at $25$\,m and
+$3.9425$\,mm over a uniform ball, against BF16 truncation of ECEF-scale coordinates at
+$3.4106\times10^{7}$\,mm RMS (M-45; all 3-D RMS). Third, the two stages of the coordinate path
+separated: the four-way ablation of \S\ref{sec:ablation} (M-46). Where the harness and a private
+receipt differ, the difference is recorded rather than reconciled: the raw-ECEF column differs
+($1.176\times10^{7}$\,mm against $4.1116\times10^{6}$\,mm) because the two use different
+rounding and sampling. Where two figures describe the same system in different statistics, the
+statistic is named: the private per-axis RMS of $1.2158$\,mm at $10$\,m has 3-D RMS
+$2.1058$\,mm, the verifier's $2.0733$\,mm is a 3-D RMS, and integrating binary16
+round-to-nearest variance over the binades of a $10$\,m shell gives $2.0794$\,mm.
+
+\paragraph{What the gap is and is not.} No theorem in this package bounds the IEEE-754 error of
+a runtime computation. The backward-error bound of F-17 limits how solver residuals accumulate
+(additively, with no exponential amplification) but does not model IEEE-754 arithmetic, and the
+conservation statements F-05 and F-11 are theorems about exact arithmetic, not measurements.
+The tier table keeps the two apart: \texttt{formally-proved} attaches to the exact statement,
+\texttt{hardware-benchmarked} attaches to the measured float result and its receipt. Closing the
+gap would require a formal model of binary16 and binary32 and an extraction of the production
+code; neither is claimed, and the harness is the substitute. Its limits are that it samples
+points and checks equations, not traces.
+
+\subsection{Model, data and compute accounting}
+\label{sec:accounting}
+Table~\ref{tab:accounting} is \textbf{incomplete in this package}. Fields that cannot be filled
+without the private engine are marked, not estimated: no parameter count, backbone identity,
+dataset volume, split or device-hour figure is invented, and no range is guessed.
+
+\begin{table}[htbp]
+\centering
+\caption{Model, data and compute accounting. \textbf{Status: incomplete in this package.} Marked fields are not estimated.}
+\label{tab:accounting}
+\small
+\begin{tabular}{@{}p{4.3cm}p{10.0cm}@{}}
+\toprule
+Field & Value in this package \\
+\midrule
+Parameter counts & not available without the private engine \\
+Frozen-backbone identity & not available; appearance comes from external pretrained video and image models, which are frozen; their identity is recorded in private manifests only \\
+Dataset volume and splits & not available; no public receipt carries a volume or a split \\
+Device-hours & not recorded in any receipt \\
+Hardware SKUs & not recorded; receipts name Apple Silicon \texttt{mps}, the Metal raster path and a Jetson CPU, without part numbers \\
+PyTorch version & not recorded in any receipt \\
+Dtype discipline & recorded (Table~\ref{tab:protocol}) \\
+Tier accounting & 21 \texttt{formally-proved} rows (F-01--F-21); measured, test and structural rows as listed in the evidence-to-claim matrix \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Component ablations, split by provenance}
+\label{sec:ablations}
+Ablations are reported per provenance tag and never pooled. Synthetic fixtures and physical
+captures appear in separate blocks below; no row is shared between them. The two blocks are
+unnumbered tables so that the failure ledger retains the outline's number, Table~\ref{tab:failures}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{4.3cm}p{9.6cm}l@{}}
+\toprule
+\multicolumn{3}{@{}l@{}}{\textbf{Synthetic-fixture block --- \ptag{SYNTHETIC_FIXTURE} only; never pooled with physical captures}} \\
+\midrule
+Quantity & Value & Claim \\
+\midrule
+Off-axis portal, fixed mask & pair 1: MAE 678.464 to 15.908\,mm, $p_{99}$ 1{,}033.385 to 733.951\,mm; pair 2: MAE 273.498 to 104.747\,mm, $p_{99}$ 2{,}226.875\,mm unchanged & M-30 \\
+Offline bridge depth guide (0.6\,million pixels, \emph{synthetic, noiseless, stationary}) & original integer-mm depth max 0.462\,mm / RMS 0.06676; default rounded projection and blend max 20.484 / RMS 0.38221; optional pixel-centre fusion max 0.461 / RMS 0.06669; guide blended 1{,}171 of 608{,}000 pixels (0.193\%); estimated pose up to 1.963\,mm displacement & M-32 \\
+Cross-machine synthetic reproduction & identical between a Mac and a Jetson CPU: 1{,}433{,}600 returns, 150 RGB-D pairs, 2{,}100 LiDAR poses, largest rotation 179.99943 deg; synthetic half-turn from a rest pose & M-35 \\
+Deterministic replay & coverage XOR 0 pixels; opacity $p_{99}$ absolute difference $4.768\times10^{-7}$; camera delta 0.0; node timings differ & M-27 \\
+Metal parity & depth $5.215\times10^{-8}$, rgb $5.364\times10^{-7}$, normals\_enu $1.967\times10^{-6}$, opacity $2.384\times10^{-7}$, classification delta 0 & M-28 \\
+Offline LiDAR-inertial pose error & 10.63\,mm / 0.517 deg over 41 poses; alternatives 10.63--12.84\,mm and 0.733--0.818 deg; offline, synthetic or fixture data only & M-36 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{4.3cm}p{9.6cm}l@{}}
+\toprule
+\multicolumn{3}{@{}l@{}}{\textbf{Physical-capture block --- \ptag{REAL_SENSOR} only; never pooled with synthetic fixtures}} \\
+\midrule
+Quantity & Value & Claim \\
+\midrule
+Stationary rig residuals & Dec 14 median 530.83\,mm (57.11\,mm with $+90\,deg$), $p_{95}$ 659.42\,mm, yaw peak 88.6 deg; Dec 16: 391.70\,mm and 433.52\,mm medians, 6.91\,mm and 21.47\,mm, $p_{95}$ 21.92 and 116.18\,mm & M-33 \\
+Two competing mounting estimates & recorded 91.67\,mm forward, 23.69\,mm right, 80.41\,mm below; direct-plate 113.81 / 21.05 / 20.95\,mm; the relative winner changes between subsets; \textbf{neither was promoted} & M-34 \\
+Field telemetry snapshot & 11.246\,V, LiDAR 9.98\,Hz, RGB 14.96\,Hz, 0 JT128 UDP drops, 6 pod services with retained process IDs and 0 restarts; a single snapshot & M-37 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The physical block does not support a registration claim: the real registry is empty and blocked,
+and field registration is unverified (N-08). The bridge fixture establishes neither physical
+sensor precision nor motion performance (N-12).
+
+\subsection{Long-horizon drift and multi-actor isolation}
+\label{sec:horizon2}
+Latent norm conservation is \emph{not} rollout fidelity: a vector can keep its norm while the
+scene it encodes drifts. The receipts that bear on drift over a horizon are reported as follows.
+\emph{Revisit error:} the 0-degree revisit reports RGB PSNR 100.00\,dB and depth RMSE 0.0000\,m,
+which is a byte-identical cache and not an independent re-render (M-16); the meaningful
+permanence figure is the 180-degree consolidated PSNR of 34.48/34.49\,dB (M-17). \emph{Temporal
+alignment error:} the seeded-surfel hole reduction carries a temporal absolute error of
+60.84\,mm (M-26), and the 360-degree blind-spot completion reports seam $L_1=0.0$ and Huber
+anchor MAE 0.2924\,mm on a single $96\times48$ keyframe (M-24). \emph{Splat growth across
+windows:} Gaussians grow from 295 to 1,818 with cache opacity 0.000 to 0.875 over the
+180-degree consolidation (M-17), and the blind-spot completion adds 365 Gaussians
+($278\to643$) (M-24).
+
+\paragraph{Provenance-gated consolidation against the ungated variant.} No receipt for an
+ungated comparator was located in either private tree at authoring time. The comparison is
+therefore \emph{not reported} here and no figure is claimed for it. This is the same state of
+affairs as the candidate rows of the evidence-to-claim matrix and is disclosed rather than
+papered over.
+
+\paragraph{Multi-actor isolation.} What is measured is the actor-group orthogonality residual:
+$|\det R-1|$ of $2.38\times10^{-7}$ (run A) and $3.58\times10^{-7}$ (run B), with
+$|R^{\top}R-I|$ of $4.17\times10^{-7}$ and $4.77\times10^{-7}$ (M-10), on the $K$-actor
+$SE(3)^K$ factor. No multi-actor isolation receipt with a horizon exists; 4K multi-actor video
+is \texttt{candidate} (\texttt{U-11}). Multi-actor isolation over a long rollout is therefore
+not demonstrated beyond this residual.
+
+\subsection{Failure showcase}
+\label{sec:failures}
+Negative results are first-class contributions and are recorded in \texttt{FAILURE-SHOWCASE.md},
+with pointers to the receipts of the claim matrix. Table~\ref{tab:failures} summarises the
+ledger: the published contraction Jacobian coefficient and its machine-checked correction; the
+frequency-table near-collision; the strawman geodetic baseline; the unresolved portal tail; the
+cache-identity PSNR; the axial sidelobes; the calibration ambiguity; and the receipt-versus-tree
+gap.
+
+\begin{table}[htbp]
+\centering
+\caption{The failure ledger, summary (see \texttt{FAILURE-SHOWCASE.md}). Every row names what broke and what the text now says.}
+\label{tab:failures}
+\small
+\begin{tabular}{@{}p{3.0cm}p{7.4cm}p{2.9cm}@{}}
+\toprule
+Item & What the record shows & Where \\
+\midrule
+Published Jacobian coefficient & The outer-branch Jacobian was published as $f'(r)/r-f(r)/r^2$; the correct rank-one coefficient is $f'(r)/r^2-f(r)/r^3$, off by a factor $1/r$ in the published form and invisible at the seam, where both coefficients vanish. A central-difference Jacobian at four points matches the corrected form to $10^{-10}$ and disagreed with the published form by up to 5.35. Found by adversarial review; now machine-checked (F-15). & \S22 \\
+Frequency-table near-collision & Minimum pairwise gap 0.013669 against 0.105042 inside the zeta half; six cross-bank gaps below 0.05; closest approach 0.0295\% to an exact second harmonic. No clustering or GUE claim. & \S23 \\
+Strawman geodetic baseline & The headline contrast conflated origin subtraction with the contraction. FP64 origin subtraction alone removes the planetary error; the contraction changes 10\,m precision by 4.6\% and is worse beyond 26\,m in a single chart (M-46). & \S24 \\
+Unresolved portal tail & Fixed-mask portal $p_{99}$ remains 733.951\,mm (pair 1) and 2{,}226.875\,mm (pair 2, unchanged); the synthetic exact-plane room does not establish real disocclusion. & \S3 \\
+Cache-identity PSNR & The 0-degree 100.00\,dB is a byte-identical cached frame, not reconstruction; the meaningful permanence figure is 180-degree 34.48/34.49\,dB (M-16, M-17). & \S6 \\
+Axial sidelobes & Diagonal suppression 1.0000 to 0.2003 (4.99$\times$) with axial sidelobes remaining 0.7587, 0.7244, 0.7289; the floor is structural (M-12). & \S4 \\
+Calibration ambiguity & Two mounting estimates compete and the winner changes between subsets; neither was promoted; field registration unverified (M-34, N-08). & \S9 \\
+Receipt-versus-tree gap & Suite receipts collected 290, 348, 543 and 563 items from one root; counts not comparable; \texttt{PRIVATE-CORE} at \texttt{ee9b7b9} with 44 uncommitted modifications; \texttt{PRIVATE-PHASES13-15} not a git checkout; current tree certified by \texttt{T-07}. & \S16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Threats to validity}
+\label{sec:threats2}
+\begin{itemize}
+\item \textbf{Point-in-time receipts.} A receipt certifies the tree it was produced from. The
+private core sits at \texttt{ee9b7b9} with 44 uncommitted modifications, the candidate tree is a
+patch-based candidate rather than a git checkout, and only \texttt{R-recheck-20261224} describes
+the candidate tree as it now is (P-01).
+\item \textbf{Counts across runs are not comparable.} The same root directory collected 290,
+348, 543 and 563 items as the tree and plugin configuration changed; the counts must never be
+summed or quoted as \textquotedblleft the\textquotedblright{} test count, and the 290-test
+receipt is historical (N-09, T-05).
+\item \textbf{Two runs, no interval.} Where two independent runs differ, both values are
+published as a range. No confidence interval is claimed anywhere; a two-run sample cannot
+support one. No run is discarded: the first complete suite run failed two latency tests under
+host contention and both passed unchanged on an isolated rerun (T-04).
+\item \textbf{Synthetic fixtures.} The bridge fixture is synthetic, noiseless and stationary
+(M-32, N-12); the portal fixture is a synthetic room with exact planes (M-30); the
+cross-machine reproduction is a synthetic half-turn (M-35); the ablations of \S\ref{sec:ablations}
+are reported in provenance blocks and never pooled.
+\item \textbf{Withheld constants.} The encoding's channel assignment, normalisation constant
+and Selberg-bridge weights, the sharding rule and the native compiler are withheld; receipts
+are published as SHA-256 hashes only, under logical roots \texttt{PRIVATE-CORE} and
+\texttt{PRIVATE-PHASES13-15}, with the path mapping available to a reviewer under NDA. A reader
+can therefore check a hash but cannot recompute a receipt from the public repository alone.
+\item \textbf{The two structural threats of \S\ref{sec:threats}.} The private tree is not at a
+clean commit (P-01), and suite receipts are historical, the current tree being certified only by
+the 2026-12-24 run (T-07).
+\item \textbf{Scope of the trust boundary.} What is machine-checked is stated in
+\S\ref{sec:trust}; the specification-to-float gap is measured by a harness that samples
+points, not by a theorem about IEEE-754.
+\end{itemize}
+
+
+% ======================================================================
+\section{Related work, operational scope boundaries and conclusion}
+\label{sec:related}
+
+\subsection{Equation-by-equation comparison}
+\label{sec:related2}
+The four comparisons of Table~\ref{tab:taxonomy} are restated here by what each approach
+takes as its state and its update equation. The comparison is qualitative and carries no
+numeric claims; every DOI in \texttt{references.bib} was resolved on 2026-12-24; the entries without a
+DOI are of a type that does not mint one and still need the author's confirmation.
+
+\paragraph{End-to-end video-latent diffusion.} The state is a sequence of latent video
+tokens; the update is a learned denoising field, or a flow ODE, driven towards the data
+distribution (cf. \citep{lipman2023flowmatching}), and no metric state exists in the loop.
+\emph{Where prior art beats this:} appearance, motion, and the breadth of scenes available at
+web scale; nothing in this monograph generates comparable imagery and this work does not train
+such a model (N-01). \emph{What this adds:} a metric frame, positive-definite covariance state,
+watertight solids and a projective gate inside which an external generator can be run, with
+every pixel carrying provenance; the gate may return \texttt{abstain}. \emph{What it costs:} the
+substrate has no appearance model of its own and must be paired with an external generator; it
+needs FP64 anchors beside FP16 latents; it cannot be evaluated as an image-quality method.
+
+\paragraph{3D-cache-conditioned video loops.} The state is a cached radiance field, typically
+3D Gaussians (\citep{kerbl2023gaussiansplatting}), posed in a scene and rasterised to condition
+a video generator \citep{ren2025gen3c}; the cache update is Euclidean. \emph{Where prior art beats this:} real-time
+rendering of one scene, and photometric fidelity beyond anything measured here. \emph{What this
+adds:} FP16-safe coordinates resolved to about 2\,mm per-axis RMS at 10\,m inside the active
+chart; covariance evolution that cannot leave the positive-definite cone; cache permanence
+measured rather than assumed (180-degree consolidated 34.48/34.49\,dB, opacity 0.000 to 0.875,
+295 to 1,818 Gaussians, M-17), with the 0-degree 100\,dB cache identity withdrawn as a quality
+claim (M-16). \emph{What it costs:} covariances are carried as FP32 factors on a manifold; the
+metric gate is $192\times128$ (M-18) and no 4K result is claimed (N-10).
+
+\paragraph{Manifold-native latent engines.} The state is a point on a manifold --- spherical,
+hyperbolic or a product --- and the update is a geodesic or distinguished-connection step
+\citep{chen2024rfm,weijler2026latentrfm,lu2026gae}.
+\emph{Where prior art beats this:} fully learned geometry and end-to-end training on the
+manifold. \emph{What this adds:} a planetary geodetic anchor (ECEF to ENU in FP64); a product of
+sphere, hyperboloid and $SE(3)$ factors with a machine-checked componentwise trajectory identity
+(F-21) and $k$-step Cayley closure in $SO(n)$ (F-17); a provenance rule for conditioning.
+\emph{What it costs:} Mode~I receipts are short-horizon and low-resolution and validate
+architecture only; the 32-dimensional product manifold is not formalised as a manifold; no
+visual-quality claim is made.
+
+\paragraph{LiDAR-visual SLAM.} The state is a pose graph with landmarks in metres; the update
+is factor-graph optimisation over inertial, LiDAR and visual factors
+\citep{zheng2025fastlivo2}. \emph{Where prior art
+beats this:} real-time pose estimation, field-proven robustness, mature factor-graph tooling;
+this work does not replace a production factor-graph LiDAR-inertial SLAM system (N-02).
+\emph{What this adds:} generative outputs held inside a metric frame; solid compilation of
+scans; provenance-tagged admission of constraints. The offline LiDAR-inertial pose error is
+10.63\,mm / 0.517 deg over 41 poses on synthetic or fixture data (M-36), and field registration
+is unverified (N-08). \emph{What it costs:} no real-time control claim; open-loop navigation is
+not safe --- 27 wall penetrations occur before correction (M-15, N-07).
+
+\subsection{Operational scope boundaries}
+\label{sec:opscope}
+Where this substrate is the right tool: as a geometric substrate and runtime consistency gate
+for loops that must keep metric truth and provenance --- 3D-cached world models, geospatial
+digital twins, and the audit of pixels that a generator produced. Where it is not:
+\begin{enumerate}
+\item \textbf{Physical-accuracy claims.} No real-disocclusion portal performance (N-11; $p_{99}$
+733.95\,mm and 2{,}226.875\,mm, M-30); no 4K evidence (N-10; the metric gate ran at
+$192\times128$, M-18); field sensor registration unverified (N-08); the bridge fixture
+establishes neither physical sensor precision nor motion performance (N-12).
+\item \textbf{Real-time control.} There is no real-time control claim. The Dirichlet harmonic
+latency gate of 60\,ms at $1024\times1024$ is asserted by a test that records the pass, not a
+measured distribution (M-29); 96\,Hz avoidance is \texttt{candidate} (\texttt{U-05}); and
+open-loop navigation is not safe (N-07).
+\item \textbf{Any use that requires the private engine.} The withheld constants and the private
+artifacts --- the sharding rule, the native compiler, the encoding constants, the receipt path
+mapping --- are not in this package. A use that depends on them is outside the claims: the
+under-128-statement sharding rule (\texttt{U-13}), UsdPhysics export (\texttt{U-14}), the SH3
+relighting palette (\texttt{U-15}) and the physics package (\texttt{U-16}) are all
+\texttt{candidate}.
+\end{enumerate}
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+\paragraph{What is proved.} Twenty-one rows across two Lean~4.36.0 layers, zero \texttt{sorry},
+audited to \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} (Appendix~B). In
+particular: the $C^1$ contraction and its corrected Jacobian, with $\neg C^2$ at a seam point
+(F-15); positive-definiteness under congruence and the log-Cholesky bijection (F-10, F-18);
+the affine-invariant curve's endpoint, derivative and congruence-equivariance (F-19); Cayley
+unitarity at arbitrary finite dimension and $k$-step closure in $SO(n)$ (F-11, F-17);
+log-prime linear independence, injective two-log-prime rotary encoding and the separable
+axial-floor identity (F-14); the hyperboloid metric and the entailment-cone preorder on its
+domain (F-20); the componentwise flow-matching trajectory identity (F-21); and the frustum
+identities including the negative result on a pitched camera (F-16).
+
+\paragraph{What is measured.} The four-way ablation that separates FP64 origin subtraction from
+the radial contraction (M-46): origin subtraction alone removes the planetary-scale error, and
+the contraction changes 10\,m precision by 4.6\% and is worse beyond 26\,m in a single chart. A
+sub-2\,mm per-axis FP16 RMS at 10\,m within the active chart, transported over long trajectories
+by FP64-anchored handoffs, with the single-chart failure at 1\,km and 50\,km stated as the
+motivation for the atlas (M-01, M-04, M-05). Cache permanence at 180 degrees (M-17);
+diagonal-only sidelobe suppression with a structural axial floor (M-11, M-12); Cayley drift of
+$1.06\times10^{-5}$ to $1.63\times10^{-5}$ over 100 steps with a renormalisation step (M-13,
+M-14); a horizon shift of $0.000000$\,mm (M-19); a pinned-target error of 1.0673\,mm published
+with anchor MAE 477.752\,m and RMSE 2{,}183.703\,m (M-20, M-21); the metric gate at
+$192\times128$ (M-18, M-22, M-23); the stage gates (M-24, M-25, M-26); and the ledger of what
+broke (Table~\ref{tab:failures}).
+
+\paragraph{What is refused.} The twelve non-claims of Table~\ref{tab:nonclaims}; the GUE or
+random-matrix reading of the frequency table, which is a provenance remark outside the evidence
+tiers; any single-chart precision claim to 50\,km; any 4K, real-disocclusion, field-registration,
+real-time-control, SLAM-replacement, CAD-kernel or foundation-model claim; and the twelve
+pre-registered protocols of Appendix~D, none of which any claim in Chapters~1--7 depends on.
+
+% ======================================================================
+\appendix
+
+\section{Notation and reference tables}
+\label{app:notation}
+
+\begin{table}[htbp]
+\centering
+\caption{Notation used in Chapters~1--7.}
+\label{tab:notation}
+\small
+\begin{tabular}{@{}lp{12.4cm}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\mathbf{x}_{ecef}$, $\mathbf{x}_{enu}$ & Earth-centred position (FP64); local East-North-Up coordinate after FP64 origin subtraction \\
+$r_0$ & workspace radius, 25\,m \\
+$\tilde r$, $f$, $\varphi$ & $\tilde r=\lVert\mathbf{x}_{enu}\rVert/r_0$; radial profile $f(r)=2-r_0/r$; contraction $\mathbf{u}=f(r)\hat{\mathbf{x}}_{enu}$ \\
+$J_\varphi$ & contraction Jacobian, Eq.~\eqref{eq:jacobian} \\
+$\mathbf{u}$ & contracted coordinate, $\lVert\mathbf{u}\rVert<2$, stored in FP16 \\
+$\Sigma$, $L$, $d$, $V$ & covariance; lower Cholesky factor with $L_{ii}=\exp(d_i)$; tangent direction in $\exp_{\Sigma_0}(tV)$ \\
+$\mathcal{L}_K^{n}$, $\kappa$ & Lorentz hyperboloid in $\mathbb{R}^{n+1}$ with parameter $K>0$; cone domain parameter $\kappa\le\lVert\mathbf{x}_s\rVert$ \\
+$w_i$, $\sigma_{min}$, $\sigma_{max}$ & surfel planarity weight $w_i=1-\sigma_{min}/\sigma_{max}$ \\
+$I$, $u(z)$ & fixed-anchor depth intensity $1-0.5\,u(z)$ and contracted radial depth \\
+$\rho_\delta$, $\delta$, $s$ & Huber loss and threshold; log-scale field of the $(2+1)D$ harmonic lock \\
+$s$, $R$, $\mathbf{t}$ & scale, rotation and translation of the Sim(3) ambiguity \\
+$K_{master}$, $K_{roi}$, $S_{crop}$ & master and ROI intrinsics; shifted-crop selector \\
+$A$, $U(\Delta t)$ & skew generator and Cayley step, Eq.~\eqref{eq:cayley} \\
+$z_t$, $u_t$, $v_\theta$ & flow state, target velocity and learned velocity on $\mathcal{M}$ \\
+$H$ & rectification homography for a pitched camera \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Claim identifiers have five prefixes: \texttt{M} (measured), \texttt{F}
+(formally proved), \texttt{U} (candidate, declined to assert), \texttt{N} (non-claim),
+\texttt{T} (test suite) and \texttt{P} (structural). Provenance tags are
+\ptag{REAL_SENSOR}, \ptag{OPEN_GIS}, \ptag{EPHEMERAL_STREAM} and
+\ptag{SYNTHETIC_FIXTURE}; evidence tiers are \texttt{formally-proved},
+\texttt{hardware-benchmarked}, \texttt{visually-verified} and \texttt{candidate}.
+
+\section{Lean theorem ledger}
+\label{app:lean}
+Two layers are verified on Lean~4.36.0 with zero \texttt{sorry}. The core layer is
+\texttt{sample/}, with no Mathlib: \texttt{sh sample/check.sh} prints \texttt{OK: 0 sorry} and
+exits 0; rows F-01--F-08. The Mathlib layer is \texttt{sample-mathlib/}, pinned to Mathlib
+\texttt{v4.36.0}: nine modules, 207 theorems and 88 lemmas; rows F-09--F-21. Every declaration
+in the Mathlib layer was audited with \texttt{\#print axioms} and depends only on
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Neither file contains
+\texttt{sorry}, \texttt{axiom}, \texttt{native\_decide}, \texttt{partial} or \texttt{unsafe}.
+Table~\ref{tab:ledger} lists each row's statement in abridged form; the verbatim statement is
+recorded in \texttt{EVIDENCE-TO-CLAIM\-MATRIX.md} \S3 and its scope note is part of the row.
+
+\begin{table}[htbp]
+\centering
+\caption{Lean theorem ledger (abridged). The verbatim statements and full scope notes are in \texttt{EVIDENCE-TO-CLAIM\-MATRIX.md} \S3.}
+\label{tab:ledger}
+\scriptsize
+\begin{tabular}{@{}lp{1.0cm}p{10.3cm}l@{}}
+\toprule
+ID & Layer & Statement (abridged) & Named module \\
+\midrule
+F-01 & core & scalar radial profile over $\mathbb{Q}$: $\varphi(r_0)=1$, two-sided inverse $\varphi^{-1}\circ\varphi=\mathrm{id}$, $\varphi\circ\varphi^{-1}=\mathrm{id}$ on $[0,2)$ & --- \\
+F-02 & core & monotonicity, non-negativity and $\varphi<2$ of the scalar profile & --- \\
+F-03 & core & algebraic seam agreement of the branches and their derivatives ($r_0\neq0$); not a continuity theorem over $\mathbb{R}$ & --- \\
+F-04 & core & 2$\times$2 Gram-form symmetry and congruence closure $J(LL^{\top})J^{\top}=(JL)(JL)^{\top}$ & --- \\
+F-05 & core & Cayley core norm conservation for a 3-parameter skew generator over $\mathbb{Q}$; invertibility of $I-\tfrac12\Delta tA$ is a hypothesis & --- \\
+F-06 & core & Minkowski hyperboloid invariant $-(x_0^2)+\lVert x_s\rVert^2=-K$ (scalar, three components) & --- \\
+F-07 & core & horizon-ratio depth $Z_1/Z_2=(v_2-v_h)/(v_1-v_h)$, offset ratio and crop-shift invariance & --- \\
+F-08 & core & ROI/master frustum identity in full 3$\times$3 for the shifted crop, for arbitrary $R$ & --- \\
+F-09 & Mathlib & radial profile over $\mathbb{R}$: $C^1$, strictly monotone, inverse; the 3-D map continuous with $\lVert\cdot\rVert<2$ & --- \\
+F-10 & Mathlib & positive-definiteness of the Gram form, congruence and congruence-Gram at arbitrary finite $n$ & --- \\
+F-11 & Mathlib & Cayley unitarity $U^{\top}U=I$ at arbitrary finite $n$ for real skew $A$ & --- \\
+F-12 & Mathlib & hyperboloid level-set identity at arbitrary finite dimension; single-axis Lorentz boost & --- \\
+F-13 & Mathlib & projective identities over $\mathbb{R}$; affine crop covering anisotropic scaling, skew and translation & --- \\
+F-14 & Mathlib & linear independence of $\{\log p\}$ over $\mathbb{Q}$; injective two-log-prime rotary encoding vs periodic power-of-two Fourier features; axial-floor identities ($22003/30000$) & \texttt{RiemannWorldEncoding} \\
+F-15 & Mathlib & 3-D contraction: $C^1$, explicit Fr\'echet derivative at every $x$ with the corrected Jacobian, homeomorphism onto $B_2(0)$, $\neg C^2$ at $r_0e_0$ & \texttt{RiemannWorldRadial3D} \\
+F-16 & Mathlib & depth invariance under ROI; ROI ray equals master sub-rectangle ray; level-sensor vanishing at infinity; pitched-camera vertical vanishing finite and $c_y$-independent; rectification sends it to infinity & \texttt{RiemannWorldFrustum} \\
+F-17 & Mathlib & Cayley is in $SO(n)$; $k$-step closure; time symmetry; nonexpansive denominator; backward-error step and $k$-step bounds (semigroup law is false) & \texttt{RiemannWorldCayleyIter} \\
+F-18 & Mathlib & log-Cholesky bijection onto the positive-definite cone (3$\times$3; forward at arbitrary $n$); congruence and pushforward preserve positive-definiteness; Jacobian determinant non-zero & \texttt{RiemannWorldCholesky} \\
+F-19 & Mathlib & affine-invariant curve stays positive-definite, starts at $\Sigma_0$, has derivative $V$ at 0, is congruence-equivariant; the metric is not formalised & \texttt{RiemannWorldSPDCurve} \\
+F-20 & Mathlib & reversed Cauchy--Schwarz; tangent positivity; the full metric-space instance with triangle inequality; entailment cones form a preorder on $\kappa\le\lVert\mathbf{x}_s\rVert$ & \texttt{RiemannWorldLorentz} \\
+F-21 & Mathlib & CFM trajectory kinematics: sphere (cut locus excluded), hyperboloid (no restriction), $SO(3)$ left-trivialised body velocity for $\theta<\pi$, componentwise product identity & \texttt{RiemannWorldCFM} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Axiom audit.} All 295 declarations of the Mathlib layer were audited with
+\texttt{\#print axioms}; every one depends only on \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The claim matrix names eight of the nine Mathlib modules in Table~
+\ref{tab:ledger}; the ninth carries the remaining rows F-09--F-13 and its name is not recorded
+in the matrix. What neither layer proves is listed in \S\ref{sec:trust} and in the scope note of
+each row; it includes the affine-invariant metric, the 32-dimensional product manifold as a
+manifold, IEEE-754 behaviour, and any ray-cone or visibility equivalence.
+
+\section{Evidence-to-claim matrix}
+\label{app:matrix}
+\texttt{EVIDENCE-TO-CLAIM\-MATRIX.md} is the credibility spine. Every number, theorem, table row
+and figure in this monograph points at a row there, and every measured row points at a receipt
+with a SHA-256. A claim with no row there is not made. A row may not upgrade a tier, average two
+runs into a single figure, drop a scope note, or cite a number that appears nowhere in its
+receipt.
+
+\begin{table}[htbp]
+\centering
+\caption{What the reader can check from the public repository.}
+\label{tab:checkable}
+\small
+\begin{tabular}{@{}p{3.5cm}p{2.6cm}p{4.4cm}p{4.5cm}@{}}
+\toprule
+Layer & Rows & Check & Recorded result \\
+\midrule
+Core Lean, \texttt{sample/} & F-01--F-08 & \texttt{sh sample/check.sh} & \texttt{OK: 0 sorry}, exit 0 \\
+Mathlib Lean, \texttt{sample-mathlib/} & F-09--F-21 & \texttt{sh sample-mathlib/check.sh} & nine modules; 207 theorems, 88 lemmas; 295 declarations audited \\
+Independent verifier, \texttt{verifier/} & M-44--M-46 & stdlib re-implementation of the published equations & residuals in \S\ref{sec:trust}; receipt hashes listed in the matrix \\
+Receipts, \texttt{SHA256SUMS} & \S2.4 (29 entries) & hash check against the listed SHA-256 & present as hashes only; artifacts are private (logical roots \texttt{PRIVATE-CORE}, \texttt{PRIVATE-PHASES13-15}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The matrix also carries the test-suite rows \texttt{T-01}--\texttt{T-07}, the
+structural rows \texttt{P-01}, \texttt{P-02}, and the \texttt{candidate} rows
+\texttt{U-01}--\texttt{U-18}. \texttt{verifier/} is an independent re-implementation and not
+the production engine; its numbers need not match the private receipts, and where they differ
+the difference is recorded (M-44, M-46).
+
+\section{Pre-registered protocols --- not run}
+\label{app:prereg}
+Twelve pre-registered experiment manifests are frozen in \texttt{preregistration/} as
+\texttt{U-01}--\texttt{U-12}. Each freezes protocol, metrics and falsification criteria before
+measurement. \textbf{None has been run. No claim in Chapters~1--7 depends on any of them}: no
+number in any result table comes from a manifest, and none is used as a claim limitation. They
+are listed here so a reviewer can see what was declined to be asserted. A \texttt{candidate}
+row becomes \texttt{hardware-benchmarked} only when a receipt path, its SHA-256 and a scope note
+are added to the matrix; supplying a receipt path raises the tier and nothing else does.
+
+\begin{table}[htbp]
+\centering
+\caption{The twelve pre-registered protocols (\texttt{preregistration/U-xx.yaml}). All are \texttt{candidate}; none has been run; no claim in Chapters~1--7 depends on them.}
+\label{tab:prereg}
+\small
+\begin{tabular}{@{}lp{8.4cm}p{4.2cm}@{}}
+\toprule
+ID & Protocol (candidate) & What would raise the tier \\
+\midrule
+\texttt{U-01} & \texttt{INV-1..6} projective validator runs in under 4\,ms & a timing receipt with hardware and dtype \\
+\texttt{U-02} & 0.395/255 clean-plate parity for off-axis frustum video isolation & a parity receipt with the plate definition \\
+\texttt{U-03} & measured off-axis collinear frustum equivalence & a measured equivalence receipt \\
+\texttt{U-04} & world-pinned stance latching with 0.80\,mm slip & a slip receipt \\
+\texttt{U-05} & 96\,Hz social-force plus control-barrier-function avoidance & a solver timing receipt \\
+\texttt{U-06} & G2 clothoids and C3 quintic minimum-jerk locomotion & a kinematics receipt; the formulation must be restated first (C2, not C3, at interior knots) \\
+\texttt{U-07} & 1{,}224.6\,mm unpinned monocular drift A/B against the 1.067\,mm lock & the comparator receipt \\
+\texttt{U-08} & 2D-to-3DGS colonnade collapse & the experiment receipt \\
+\texttt{U-09} & EXP-02 / EXP-03 falsification reports & the reports \\
+\texttt{U-10} & Sim(3) A/B falsification & the A/B receipt \\
+\texttt{U-11} & 4K multi-actor video & a 4K metric receipt \\
+\texttt{U-12} & thin-wall (0.40\,m) and arched-portal collision fidelity at sub-millimetre & a real-disocclusion receipt with tail statistics \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Rows \texttt{U-13}--\texttt{U-18} are likewise \texttt{candidate} and have no
+manifest in \texttt{preregistration/}: the under-128-statement sharding rule (\texttt{U-13}),
+UsdPhysics export (\texttt{U-14}), the frozen-geometry SH3 relighting palette
+(\texttt{U-15}), the \texttt{physics/} package (\texttt{U-16}), Hong Kong territory compilers
+inside the phases 13--15 candidate (\texttt{U-17}), and the Gaussian-unitary-ensemble level
+repulsion claim (\texttt{U-18}), for which nothing would raise the tier because it is open
+conjecture --- the historical provenance remark stands outside the evidence tiers and the
+provable substitute is F-14. No claim in Chapters~1--7 depends on any of these either.
+
+% Every entry printed below is cited in the text; no \nocite{*} is used.
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\vfill
+\noindent\rule{\textwidth}{0.4pt}\par\smallskip
+\begin{flushleft}\small
+This monograph is an academic work. Nothing in it is legal advice; the licence statements are
+summarised in \texttt{LICENSE-THESIS.md}, and patent, trademark and licensing questions are
+for review by qualified counsel.
+\end{flushleft}
+
+\end{document}
+

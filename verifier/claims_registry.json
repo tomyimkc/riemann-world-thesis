@@ -1,0 +1,52 @@
+{
+  "schema": "riemann-world.claims-registry.v1",
+  "claims": [
+    {
+      "id": "CLM-MATHLIB-DECLARATIONS",
+      "tier": "formally-proved",
+      "literal": "207",
+      "scope_boundary": "Declaration count of the Mathlib-layer files that pass the Lean 4.36.0 kernel with zero sorry; a count of declarations, not a claim about the mathematics they state.",
+      "must_appear_in": ["README.md", "paper/main.tex", "paper/main-zh-Hant.tex"]
+    },
+    {
+      "id": "CLM-VERIFIER-RECEIPT",
+      "tier": "hardware-benchmarked",
+      "literal": "5319f828",
+      "receipt_sha256_prefix": "5319f828",
+      "scope_boundary": "Deterministic receipt of the standalone stdlib verifier that re-implements the published equations; not the production engine.",
+      "must_appear_in": ["EVIDENCE-TO-CLAIM-MATRIX.md"]
+    },
+    {
+      "id": "CLM-ABLATION-RECEIPT",
+      "tier": "hardware-benchmarked",
+      "literal": "0b2702ab",
+      "receipt_sha256_prefix": "0b2702ab",
+      "scope_boundary": "Four-way geodetic ablation receipt (M-46); all rows SYNTHETIC_FIXTURE, never pooled with physical captures.",
+      "must_appear_in": ["EVIDENCE-TO-CLAIM-MATRIX.md"]
+    },
+    {
+      "id": "CLM-FIGURE-2-1-DIGEST",
+      "tier": "visually-verified",
+      "literal": "bb32f858c8ac0b16549c199c2142c2c02e6aa7509bbcd8efa433b3ed5ede6136",
+      "receipt_sha256_prefix": "0b2702ab",
+      "scope_boundary": "Digest of paper/fig_2_1_geodetic_ablation.pdf, written only when the recomputed ablation table hashes to the M-46 receipt, and inspected as a rendered page.",
+      "must_appear_in": ["EVIDENCE-TO-CLAIM-MATRIX.md"]
+    },
+    {
+      "id": "CLM-RECHECK-563",
+      "tier": "hardware-benchmarked",
+      "literal": "563 passed",
+      "receipt_sha256_prefix": "546e4e95",
+      "scope_boundary": "Fresh full-suite run of the private candidate tree (T-07); the receipt file is private and only its digest is published.",
+      "must_appear_in": ["EVIDENCE-TO-CLAIM-MATRIX.md"]
+    },
+    {
+      "id": "CLM-M01-PER-AXIS-RMS",
+      "tier": "hardware-benchmarked",
+      "literal": "1.2158",
+      "receipt_sha256_prefix": "d6b48d4d",
+      "scope_boundary": "Per-axis FP16 RMS at 10 m from the private benchmark receipts R-bench and R-bench2; a different statistic from the mean 3-D error, and not produced by the public verifier.",
+      "must_appear_in": ["EVIDENCE-TO-CLAIM-MATRIX.md", "paper/main.tex"]
+    }
+  ]
+}

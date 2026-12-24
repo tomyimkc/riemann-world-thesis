@@ -1,0 +1,1082 @@
+% Riemann-World(TM) 專論 -- 繁體中文伴隨本（七章，依 THESIS-OUTLINE.md 重構）。
+% 建置（XeTeX）：tectonic main-zh-Hant.tex
+% 每個數值主張解析至 EVIDENCE-TO-CLAIM-MATRIX.md 之一列。第 1--7 章不出現任何未執行之效能主張；
+% 十二項預先登錄協定僅見於附錄 D。英文正本為 paper/main.tex。
+\documentclass[11pt]{article}
+\usepackage{xeCJK}
+\setCJKmainfont{Songti TC}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{hyperref}
+\emergencystretch=3em
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\abstractname}{摘要}
+\newcommand{\lb}[2]{\par\smallskip\noindent\texttt{[formally-proved\,|\,#1]}\quad #2\par}
+\newcommand{\ptag}[1]{{\leavevmode\footnotesize\texttt{\detokenize{#1}}}}
+
+\title{Riemann-World\texttrademark：黎曼世界\\[2pt]
+\large 面向三維快取世界模型的已驗證幾何基底與運行期一致性閘門\\[4pt]
+\normalsize 繁體中文伴隨本}
+\author{嚴健鏘（Kin Cheong Yim）\thanks{獨立研究者，香港。ORCID
+\href{https://orcid.org/0009-0005-9520-0033}{0009-0005-9520-0033}。唯一作者，對所有主張負責；
+任何 AI 工具均非作者或發明人。}}
+\date{2026-12-24 \quad (v1.0.0)}
+
+\begin{document}
+\maketitle
+
+\begin{center}\small
+\textbf{授權。}本專論以創用 CC 姓名標示 4.0 國際（CC BY 4.0）授權，\url{https://creativecommons.org/licenses/by/4.0/}。
+Lean 證明層與驗證器腳本不受 CC BY 4.0 涵蓋，另適用獨立的非商業評估授權（\texttt{LICENSE-VERIFICATION-SAMPLE.md}）。
+專利、商標與營業秘密權利保留；見 \texttt{LICENSE-THESIS.md}。
+\end{center}
+
+\begin{abstract}
+Riemann-World\texttrademark{} 是一套面向三維快取世界模型與地理空間數位孿生的已驗證幾何基底與運行期射影一致性閘門。
+它並非基礎生成式世界模型：逼真外觀來自外部預訓練模型，本工作提供的是座標、碰撞實體、來源紀律與運行期閘門，
+使該迴路保持度量性。兩項硬體事實構成其動機：16 位元神經網路骨幹網路以公里級量化地心座標；高斯協方差的
+歐氏更新離開正定錐。我們將單一指標所混淆的兩項補救分開：FP64 精確原點相減至局部東-北-天座標系，消除行星級
+誤差；以及 $C^1$ 徑向收縮至有界球，限制張量量值、防止低精度溢位，並使尾數配置匹配光學視差。四向消融顯示，
+在 10 公尺處收縮僅比純 FP16 東-北-天座標改善 4.6\%，且在單一圖幅中超過 26 公尺後純座標更佳。協方差在對稱
+正定流形上以仿射不變測地線演化，並經收縮雅可比以合同變換推送。潛空間動力學在球面、32 維洛倫茲雙曲面與
+SE(3) 角色群的乘積流形上積分，採用 Cayley 漂移步，在精確算術下嚴格守恆歐氏範數。32 維雙曲場景圖將面元加權
+掃描編譯為水密 B-Rep 實體。(2+1)D 調和尺度鎖定在生成式推演周圍釘住度量深度，並以來源規則防止生成像素成為
+硬性度量錨點。核心連續不變量已在 Lean 4.36.0 中以零 \texttt{sorry} 機器檢驗；每項實測主張皆綁定雜湊收據；
+失敗展示記錄系統不做之事。
+\end{abstract}
+
+% ======================================================================
+\section{導論、系統協定與知識論契約}
+\label{sec:zh-intro}
+
+\subsection{本工作是什麼}
+\label{sec:zh-what}
+Riemann-World\texttrademark{} 是一套面向三維快取世界模型與地理空間數位孿生的幾何基底與運行期一致性閘門。
+它提供四件事：能在 16 位元執行下存活的座標；保持正定的協方差；水密的碰撞實體；以及拒絕把生成像素提升為
+度量真相的射影閘門。\textbf{本工作不是基礎生成式世界模型。} 逼真外觀來自外部預訓練的影片與圖像模型；
+原生流形模型嚴格界定為\emph{架構性驗證}，兩種模式（\S\ref{sec:zh-regimes}）永不相混。
+
+兩項硬體事實構成動機。第一，16 位元神經網路骨幹以公里級量化地心座標：原始 BF16 ECEF 位置誤差在 $0.5$ 公尺處為
+$4{,}111{,}645.19$ 公釐，在 $10$ 公尺處為 $4{,}111{,}652.78$ 公釐（M-03）。第二，高斯協方差的歐氏內插或
+樸素混合精度更新會離開對稱正定錐，在 4D 形變與圖幅交接時產生\textquotedblleft 針狀面元\textquotedblright 閃爍。
+兩項補救必須分開且不得混淆：FP64 精確原點相減至局部東-北-天（ENU）座標系本身即消除行星級誤差；
+$C^1$ 徑向收縮至有界球的理由是有界張量量值、低精度溢位免疫、固定錨點深度編碼，以及尾數配置匹配光學視差
+（\S\ref{sec:zh-ablation}）。
+
+每個數值主張都帶有可解析至 \texttt{EVIDENCE-TO-CLAIM-MATRIX.md} 一列的主張識別碼、等級
+（\S\ref{sec:zh-tiers}）與來源標籤（\S\ref{sec:zh-prov}）。Lean 材料在章節中僅以緊湊徽章加一句「所防止的
+運行期失效」出現；宣告機制見 \S\ref{sec:zh-trust} 與附錄~B。
+
+\subsection{混合精度狀態協定}
+\label{sec:zh-protocol}
+表~\ref{tab:zh-protocol} 固定系統中每個狀態的 dtype。這是本專論的脊柱：原點相減為 FP64、有界球內儲存座標為
+FP16、姿態與二階狀態為 FP32、詞元為 BF16。
+
+\begin{table}[htbp]
+\centering
+\caption{混合精度狀態協定。每個狀態恰有一個 dtype。}
+\label{tab:zh-protocol}
+\footnotesize
+\begin{tabular}{@{}p{3.5cm}p{1.4cm}p{4.0cm}p{5.6cm}@{}}
+\toprule
+狀態 & dtype & 所在位置 & 為何用此 dtype \\
+\midrule
+ECEF 錨點、圖幅原點、交接封包 & FP64 & 大地測量圖集；每個面元保留一個出生圖幅原點 & 原點相減必須在任何 16 位元儲存之前精確；交接不得累積重新量化 \\
+收縮後 ENU 座標 $\mathbf{u}=\varphi(\mathbf{x}_{enu})$，$\lVert\mathbf{u}\rVert<2$ & FP16 & 儲存的面元均值；神經區塊的輸入 & 有界量值；無低精度溢位；尾數匹配光學視差 \\
+姿態、SPD 因子 $(L,d)$、度量張量、SDF 參數 & FP32 & $SE(3)$ 角色狀態、$\Sigma$ 狀態、屏障張量 & 為 Cholesky 與特徵分解留裕度；確定性閘門；\texttt{mps} 上自動回退 FP32 \\
+詞元與啟動值 & BF16 & Transformer 骨幹 & 啟動值的動態範圍，而非座標 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+ dtype 紀律優先於硬體型號記錄：CPU 與 CUDA 上的 SPD 特徵分解與 Cholesky 用 FP64，$\texttt{mps}$ 上自動回退
+FP32，收縮圖幅內以 float16 儲存。
+
+\subsection{兩種模式，永不相混}
+\label{sec:zh-regimes}
+\begin{itemize}
+\item \textbf{模式 I --- 原生流形模型。} 乘積流形流匹配搭配 \S\ref{sec:zh-pullback} 的拉回物理，嚴格界定為
+\emph{架構性驗證}。其收據為低解析度、短時域（第 4 章），並如實報告。
+\item \textbf{模式 II --- 尺度鎖定之外部基礎影片。} 外部預訓練影片與圖像模型在本工作的座標、實體與尺度鎖定
+閘門內提供外觀（第 2、3、5 章）。
+\end{itemize}
+本專論中沒有任何表格把模式 I 的數字與模式 II 的數字合併。
+
+\subsection{資料來源位元遮罩}
+\label{sec:zh-prov}
+每個表格列與每份收據都帶有四種標籤之一：\ptag{REAL_SENSOR}（實體擷取）；\ptag{OPEN_GIS}（開放政府地理
+空間資料）；\ptag{EPHEMERAL_STREAM}（僅本次工作階段之第三方圖磚，永不落盤）；\ptag{SYNTHETIC_FIXTURE}
+（生成）。合成與實體執行從不彙總，不同標籤的列從不合併。來源標籤是主張的一部分而非附註：沒有標籤的列不在
+本刊發布。
+
+\subsection{證據等級與框架規則}
+\label{sec:zh-tiers}
+下表重現四個等級。框架規則是一句話：\emph{本工作的可信度建立在它拒絕主張的事項上}。
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lp{4.4cm}p{7.6cm}@{}}
+\toprule
+等級 & 意義 & 要求 \\
+\midrule
+\texttt{formally-proved} & 在 Lean~4 中機器檢驗，零 \texttt{sorry}、零 \texttt{axiom}、零 \texttt{native\_decide}。 & \texttt{sh sample/check.sh} 通過，且定理陳述記錄於 \texttt{sample/RiemannWorldProofs.lean}。 \\
+\texttt{hardware-benchmarked} & 已量測，收據檔案的 SHA-256 已列出。 & 收據存在、已雜湊，且該列的範圍註記被帶入正文。 \\
+\texttt{visually-verified} & 以檢視渲染產物確認。 & 產物具名且其限制被陳述。 \\
+\texttt{candidate} & 由設計或未定位之收據所宣稱。\emph{非}量測結果。 & 出現處必須標註 \texttt{candidate}，且不得作為主張限制。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{明確不主張}
+\label{sec:zh-nonclaims}
+表~\ref{tab:zh-nonclaims} 是完整的範圍邊界。頭條項目：不提供新預訓練的基礎影片模型（N-01）；不取代生產級因子圖
+SLAM（N-02）；不提供精簡 CAD 內核（N-03）；不提供原生 MLX 推論（N-04）；不提供已部署的 Isaac Sim 整合
+（N-05）；不提供裝置驅動程式（N-06）；開環導航不安全（N-07）；現場感測器配準未經驗證（N-08）；不主張 4K
+證據（N-10）；不主張真實遮擋下的門洞效能（N-11）。
+
+\begin{table}[htbp]
+\centering
+\caption{明確不主張 \texttt{N-01}--\texttt{N-12}。這些是系統不做的主張。}
+\label{tab:zh-nonclaims}
+\small
+\begin{tabular}{@{}lp{13.6cm}@{}}
+\toprule
+ID & 不主張 \\
+\midrule
+\texttt{N-01} & Riemann-World\texttrademark{} \textbf{不}提供新預訓練的基礎文字轉影片模型。 \\
+\texttt{N-02} & \textbf{不}取代生產級因子圖 LiDAR-慣性 SLAM 系統。 \\
+\texttt{N-03} & \textbf{不}提供精簡參數化或 NURBS CAD 內核。 \\
+\texttt{N-04} & \textbf{不}提供原生 MLX 擴散推論。 \\
+\texttt{N-05} & \textbf{不}提供已部署的 Isaac Sim 整合。 \\
+\texttt{N-06} & \textbf{不}提供裝置驅動程式。 \\
+\texttt{N-07} & 開環導航\textbf{不}安全：修正前發生 27 次撞牆穿透（M-15）。 \\
+\texttt{N-08} & 現場 JT128 配準\textbf{未}經驗證（M-34、M-36）。 \\
+\texttt{N-09} & 290 項測試收據為歷史紀錄，不得引為當前套件規模；當前程式樹由 \texttt{T-07} 認證。 \\
+\texttt{N-10} & 不主張 4K 證據（\texttt{U-11}）。 \\
+\texttt{N-11} & 不主張真實遮擋下的門洞效能（M-30）。 \\
+\texttt{N-12} & 橋接夾具既不建立實體感測器精度，也不建立運動效能（M-32）。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{比較分類學}
+\label{sec:zh-taxonomy}
+表~\ref{tab:zh-taxonomy} 以三欄模板把本工作置於四種鄰近方法之間：既有方法勝過本工作之處、本工作新增什麼、
+代價為何。此表為定性，不含數值主張。\S\ref{sec:zh-related} 以逐方程式方式回到同樣四項比較。
+
+\begin{table}[p]
+\centering
+\caption{比較分類學。僅定性；無數值主張。}
+\label{tab:zh-taxonomy}
+\footnotesize
+\begin{tabular}{@{}p{1.9cm}p{3.4cm}p{4.2cm}p{4.2cm}@{}}
+\toprule
+方法 & 既有方法勝過本工作之處 & 本工作新增什麼 & 代價 \\
+\midrule
+端到端影片潛空間擴散 & 外觀豐富度、運動真實感、以網路規模影片訓練的單一模型；本工作不生成可比擬的影像。 & 一個度量幀、正定協方差狀態、水密實體，以及可讓外部生成器在其中運行的射影閘門；每個像素都帶來源標籤。 & 基底本身沒有外觀模型（N-01）；閘門可能拒絕輸出（棄權）；需在 FP16 潛變數之外並存 FP64 錨點。 \\
+3D 快取條件化影片迴路 & 單一場景的即時渲染，以及遠超本工作一切量測的光度保真度。 & 在作用中圖幅內 10 公尺處約 2 公釐逐軸 RMS 的 FP16 安全座標；不可能離開正定錐的協方差演化；以量測而非假設得到的快取持久性。 & 協方差位於流形上並以 FP32 因子承載；0 度 100 dB 快取同一性數字已撤回為品質主張（M-16）；無 4K 結果（N-10）。 \\
+流形原生潛空間引擎 & 完全學習的幾何與流形上的端到端訓練。 & 行星級大地測量錨點（FP64 之 ECEF 至 ENU）；球面、雙曲面與 $SE(3)$ 因子的乘積，附機器檢驗的軌跡恆等式（F-21）；以及條件化的來源規則。 & 模式 I 收據為短時域、低解析度，僅驗證架構；無視覺品質主張；32 維乘積流形未作為流形形式化。 \\
+LiDAR-視覺 SLAM & 即時姿態估計、現場驗證的穩健性、成熟的因子圖工具；本工作不取代它（N-02）。 & 把生成迴路維持在度量幀內；掃描的實體編譯；把約束以來源標籤准入度量狀態。 & 無即時控制主張；開環導航不安全（N-07）；現場配準未經驗證（N-08）；離線 LIO 誤差僅於合成或夾具資料上報告（M-36）。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{效度威脅}
+\label{sec:zh-threats}
+\S\ref{sec:zh-threats2} 詳述效度威脅。兩項結構性威脅在此標出，因它們限定每一份收據。第一，私有程式樹不在乾淨提交：
+\texttt{PRIVATE-CORE} 停在提交 \texttt{ee9b7b9}，有 44 個未提交修改；\texttt{PRIVATE-PHASES13-15} 並非 git
+檢出，而是基於補丁的候選（P-01）。第二，套件收據是歷史的：同一根目錄在候選樹與外掛設定改變下分別收集到
+290、348、543、563 項，這些計數不可互相比較，而被發布的程式樹僅由 2026-12-24 的 563 項測試執行認證
+（T-05、T-07）。
+
+% ======================================================================
+\section{多圖幅大地測量圖集與黎曼四維高斯面元}
+\label{sec:zh-atlas}
+
+\subsection{先說四向消融}
+\label{sec:zh-ablation}
+單一頭條數字混淆了兩個獨立階段：消除地心座標的行星級誤差，以及改變剩餘局部座標的精度。四向消融將它們分開。
+表~\ref{tab:zh-ablation} 報告四種表示在六個距離的三維 RMS 位置誤差（公釐；M-46、
+\texttt{verifier/geodetic\_ablation.py}）；腳本的原始 ECEF 數字與私有收據的 $4.1116\times10^{6}$ 公釐不同，
+因兩者使用不同捨入與取樣。圖~\ref{fig:zh-ablation} 以對數座標繪出相同的四組序列。
+
+\begin{table}[htbp]
+\centering
+\caption{四向大地測量消融：三維 RMS 位置誤差（公釐；M-46）。所有列皆 \ptag{SYNTHETIC_FIXTURE}；不與任何其他來源標籤合併。}
+\label{tab:zh-ablation}
+\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+距離 & 原始 ECEF BF16 & 純 ENU FP16 & 純 ENU FP32 & 收縮 FP16 & 來源 \\
+\midrule
+0.5 公尺 & $1.176\times10^{7}$ & 0.0917 & 0.000011 & 0.1089 & \ptag{SYNTHETIC_FIXTURE} \\
+10 公尺 & $1.176\times10^{7}$ & 2.1780 & 0.000267 & 2.0825 & \ptag{SYNTHETIC_FIXTURE} \\
+26 公尺 & $1.176\times10^{7}$ & 5.3645 & 0.000658 & 5.3733 & \ptag{SYNTHETIC_FIXTURE} \\
+100 公尺 & $1.176\times10^{7}$ & 21.0287 & 0.002557 & 105.1076 & \ptag{SYNTHETIC_FIXTURE} \\
+1 公里 & $1.177\times10^{7}$ & 231.6726 & 0.018849 & 10{,}705.6730 & \ptag{SYNTHETIC_FIXTURE} \\
+50 公里 & $9.399\times10^{6}$ & 10{,}656.5834 & 1.051739 & $8.852\times10^{9}$ & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_2_1_geodetic_ablation.pdf}
+\caption{四向大地測量消融的對數座標圖：三維 RMS 位置誤差（公釐）對距離（M-46）。
+由 \texttt{verifier/plot\_geodetic\_ablation.py} 以與收據相同的計算寫出；
+所有列皆 \ptag{SYNTHETIC_FIXTURE}。}
+\label{fig:zh-ablation}
+\end{figure}
+
+\paragraph{每一階段買到什麼。} \textbf{FP64 原點相減本身即消除行星級誤差。} 在每個距離，BF16 的原始 ECEF
+與 FP16 的純 ENU 相差七個數量級，而全部差異就是那次相減。收縮在 10 公尺處比純 ENU FP16 改善 4.6\%，
+在 26 公尺處打平，此後在單一圖幅中更差（100 公尺 105.1076 公釐對 21.0287 公釐；50 公里
+$8.852\times10^{9}$ 公釐對 10{,}656.5834 公釐）。因此其正當性\emph{不是}原始精度：而是
+$\lVert\mathbf{u}\rVert<2$ 內的有界張量量值、低精度區塊的溢位免疫、\S\ref{sec:zh-horizon} 的固定錨點深度
+編碼，以及匹配光學視差的尾數配置。任何把行星級誤差縮減歸因於收縮的句子都是錯的。
+
+\subsection{收縮映射與其雅可比}
+\label{sec:zh-contraction}
+大地測量至局部座標的轉換（\citep{nima2000wgs84}）產生 ECEF 座標，在 FP64 中相減至局部 ENU 圖幅，再徑向收縮至球 $B_2(0)$：
+\begin{equation}
+\tilde r=\frac{\lVert\mathbf{x}_{enu}\rVert}{r_0},\qquad
+\mathbf{u}=
+\begin{cases}
+\mathbf{x}_{enu}/r_0,&\tilde r\le 1,\\
+(2-1/\tilde r)\,\hat{\mathbf{x}}_{enu},&\tilde r>1,
+\end{cases}
+\label{eq:zh-contraction}
+\end{equation}
+其中 $r_0=25$ 公尺、$\lVert\mathbf{u}\rVert<2$，以 IEEE binary16 儲存。徑向輪廓有明確反函數
+\begin{equation}
+\varphi_{r_0}^{-1}(u)=
+\begin{cases}
+r_0\,u,&0\le u\le 1,\\
+r_0/(2-u),&1<u<2.
+\end{cases}
+\label{eq:zh-inverse}
+\end{equation}
+令 $f(r)=2-r_0/r$，使 $\mathbf{u}=f(r)\hat{\mathbf{x}}$，則
+\begin{equation}
+J_\varphi(\mathbf{x})=\frac{f(r)}{r}I+
+\Bigl(\frac{f'(r)}{r^2}-\frac{f(r)}{r^3}\Bigr)\mathbf{x}\mathbf{x}^{\top}
+=\frac{f(r)}{r}\bigl(I-\hat{\mathbf{x}}\hat{\mathbf{x}}^{\top}\bigr)
++f'(r)\,\hat{\mathbf{x}}\hat{\mathbf{x}}^{\top},
+\qquad f'(r)=\frac{r_0}{r^2}.
+\label{eq:zh-jacobian}
+\end{equation}
+秩一係數是 $f'(r)/r^2-f(r)/r^3$；形式 $f'(r)/r-f(r)/r^2$ 差了一個 $1/r$ 因子，作為已更正的缺陷記錄於
+\S\ref{sec:zh-failures}。在接縫 $r=r_0$ 處 $f(r_0)=1$ 且秩一係數消失，故 $J_\varphi=I/r_0$，與內部分支一致；
+當 $r\to\infty$，$J_\varphi\to 0$。
+
+\lb{F-15}{防止協方差推送與二階拉回使用一個在接縫之外秩一係數差 $1/r$ 的雅可比 --- 這個錯誤僅在接縫處驗證是看不出來的。}
+此映射為 $C^1$，但在接縫 $\lVert\mathbf{x}_{enu}\rVert=r_0$ 兩側\textbf{不是} $C^2$；這很要緊，因為二階拉回導數
+在此看到有界跳躍。機器檢驗涵蓋 $C^1$、每個 $x$ 的明確 Fr\'echet 導數、至 $B_2(0)$ 的同胚，以及一個接縫點上的
+$\neg C^2$（\texttt{\#print axioms}：\texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}）。
+
+\subsection{圖幅交接與出生圖幅錨定}
+\label{sec:zh-handoff}
+圖幅每 $0.5\,r_0$ 交接一次。面元保留其出生圖幅的 FP64 原點，因此跨交接的重新量化不會累積。精度條件必須連同
+條件陳述：sub-2 公釐逐軸 FP16 RMS 成立於\textbf{作用中的近場工作區}（作用中圖幅，
+$\lVert\mathbf{x}_{enu}\rVert\le r_0$）內 10 公尺處，並由 FP64 錨定交接搬運過長軌跡；它從不是單一圖幅到 50 公里
+的主張。單圖幅 FP16 依設計在工作半徑之外失效：1 公里 11{,}894.9075 公釐、50 公里 24{,}399{,}302.2017 公釐
+（M-04，表~\ref{tab:zh-precision}）。
+
+\subsection{Log-Cholesky、仿射不變演化、合同推送}
+\label{sec:zh-spd}
+\begin{equation}
+\Sigma=L L^{\top},\quad L_{ii}=\exp(d_i),\quad
+\Sigma(t)=\exp_{\Sigma_0}(tV),\quad
+\tilde\Sigma=J_\varphi(\boldsymbol\mu)\,\Sigma\,J_\varphi(\boldsymbol\mu)^{\top}.
+\label{eq:zh-spd}
+\end{equation}
+對 $\mathbf{x}\neq\mathbf{0}$ 與滿秩 $J$，
+$\mathbf{x}^{\top}(J\Sigma J^{\top})\mathbf{x}=(J^{\top}\mathbf{x})^{\top}\Sigma(J^{\top}\mathbf{x})>0$。
+
+\lb{F-18}{防止協方差參數化悄悄離開正定錐：Log-Cholesky 映射是到該錐的雙射，因此每個儲存的 $(L,d)$ 都是有效協方差。}
+\lb{F-10}{防止在圖幅雅可比滿秩時合同推送離開錐：正定性在任意有限維度被保持。}
+\lb{F-19}{防止一條「仿射不變」演化曲線的起點不是記錄的 $\Sigma_0$、起點導數不是 $V$，或不與基底變換交換。}
+仿射不變度量與測地線距離未形式化（\citep{moakher2005spdmean}）。周邊文獻為張量計算的黎曼框架
+\citep{pennec2006riemannian}、對數歐氏演算 \citep{arsigny2006logeuclidean} 與基於 Cholesky 的 SPD 幾何
+\citep{lin2019logcholesky}；本工作形式化的是錐、雙射與曲線，而非度量。
+
+\subsection{面元展平與廣角攝入}
+\label{sec:zh-surfels}
+面元對 SDF 展平，光柵路徑採用 Kannala-Brandt 魚眼 \citep{kannala2006generic} 與等距柱狀 3DGUT 攝入
+\citep{wu20253dgut}（\citep{kerbl2023gaussiansplatting}）。來源：ARKit 與 RGB-D 擷取為
+\ptag{REAL_SENSOR}；合成包為 \ptag{SYNTHETIC_FIXTURE}，永不與其合併。
+
+\subsection{結果}
+\label{sec:zh-atlasresults}
+表~\ref{tab:zh-handoff} 摘要交接與走廊執行；表~\ref{tab:zh-precision} 報告表示精度與界定它的兩個對照。
+圖~\ref{fig:zh-ablation} 是表~\ref{tab:zh-ablation} 的圖形形式；腳本以相同計算寫出該圖，並印出 26 公尺的交叉點。
+
+\begin{table}[htbp]
+\centering
+\caption{交接與走廊摘要，兩次獨立執行（M-05--M-10）。執行不同時發布範圍；兩次執行不宣稱信賴區間。}
+\label{tab:zh-handoff}
+\small
+\begin{tabular}{@{}p{3.7cm}p{6.9cm}ll@{}}
+\toprule
+量 & 數值 & 主張 & 來源 \\
+\midrule
+圖幅交接表示誤差 & 8{,}000 次交接最大 $2.734\times10^{-4}$ 公釐；覆蓋差 0.0 & M-05 & \ptag{SYNTHETIC_FIXTURE} \\
+走廊漫遊 & 60.0 公尺、24 步、5 圖幅、4 次交接、0 次穿透（SDF $\le 0$） & M-06 & \ptag{SYNTHETIC_FIXTURE} \\
+走廊最小 SDF 淨空 & 1.6000 公尺（A）/ 1.4085 公尺（B） & M-07 & \ptag{SYNTHETIC_FIXTURE} \\
+走廊局部 FP16 座標 RMS & 1.1556 公釐（A）/ 1.1575 公釐（B）；閘門 $<2.0$ 公釐 & M-08 & \ptag{SYNTHETIC_FIXTURE} \\
+測地線對直線成本 & 129.83$\times$（A）/ 145.03$\times$（B） & M-09 & \ptag{SYNTHETIC_FIXTURE} \\
+$SE(3)^2$ 角色正交性 & max $|\det R-1|$ $2.38\times10^{-7}$（A）/ $3.58\times10^{-7}$（B） & M-10 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{表示精度與快取同一性對照。三維誤差均值與逐軸 RMS 是不同統計量（M-01）；三維 RMS 為逐軸 RMS 的 $\sqrt3$ 倍。
+0 度重訪 PSNR 是逐位元組相同的快取產物，從不引為重建品質（M-16）。}
+\label{tab:zh-precision}
+\small
+\begin{tabular}{@{}p{4.4cm}p{7.4cm}ll@{}}
+\toprule
+量 & 數值 & 主張 & 來源 \\
+\midrule
+0.5 公尺多圖幅 FP16 & 三維誤差均值 0.1016 公釐；逐軸 RMS 0.0645 公釐 & M-02 & \ptag{SYNTHETIC_FIXTURE} \\
+10 公尺多圖幅 FP16 & 三維誤差均值 1.9632 公釐；逐軸 RMS 1.2158 公釐；三維 RMS 2.1058 公釐 & M-01 & \ptag{SYNTHETIC_FIXTURE} \\
+獨立驗證器，10 公尺三維 RMS & 2.0733 公釐 & M-45 & \ptag{SYNTHETIC_FIXTURE} \\
+原始 BF16 ECEF 三維誤差均值 & 0.5 公尺 $4{,}111{,}645.19$ 公釐；10 公尺 $4{,}111{,}652.78$ 公釐 & M-03 & \ptag{SYNTHETIC_FIXTURE} \\
+單圖幅 FP16 & 1 公里 11{,}894.9075 公釐；50 公里 24{,}399{,}302.2017 公釐 & M-04 & \ptag{SYNTHETIC_FIXTURE} \\
+360 度全景，0 度重訪 & RGB PSNR 100.00 dB；深度 RMSE 0.0000 公尺（快取同一性） & M-16 & \ptag{SYNTHETIC_FIXTURE} \\
+360 度全景，180 度 & 快取不透明度 0.000 至 0.875；整合 PSNR 34.48/34.49 dB；高斯 295 至 1,818 & M-17 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{範圍與不主張}
+\label{sec:zh-atlasscope}
+交接數字僅為表示精度：回放沒有封包時序，且記錄 \texttt{trusted\_metric\_depth=false}（M-05）。走廊淨空是兩次執行的
+範圍（M-07）。測地線成本比是成本比較，不是導航品質（M-09）。單圖幅 FP16 依設計在工作半徑之外失效（M-04）。
+凍結幾何的 SH3 重打光調色盤為 \texttt{candidate}：撰寫時兩棵私有樹皆無此模組（\texttt{U-15}）。
+
+% ======================================================================
+\section{洛倫茲場景圖、分片逆向 CAD 與物理屏障}
+\label{sec:zh-lorentz}
+
+\subsection{僅空間的雙曲面}
+\label{sec:zh-hyperboloid}
+\begin{equation}
+\mathcal{L}_K^{n}=\bigl\{\mathbf{x}\in\mathbb{R}^{n+1}:
+-x_0^2+\lVert\mathbf{x}_s\rVert^2=-K,\ x_0>0\bigr\},\qquad
+x_0=\sqrt{\lVert\mathbf{x}_s\rVert^2+K}.
+\label{eq:zh-lorentz}
+\end{equation}
+使用僅空間表示，是為了讓 BF16 執行不能在 Poincar\'e 球邊界除以零：$x_0$ 被重建，從不被儲存。
+此模型為 \citep{nickel2018lorentz} 的洛倫茲雙曲面，本工作採用其僅空間形式。
+
+\subsection{層級與蘊含錐}
+\label{sec:zh-cones}
+五個層級：\texttt{Region} $\to$ \texttt{Block/Road} $\to$ \texttt{Building/Terrain} $\to$ \texttt{Object} $\to$
+\texttt{Functional Part}，嵌入於 $\mathcal{L}_K^{32}$。
+
+\lb{F-20}{防止蘊含關係不遞移、或距離不是度量的雙曲嵌入被當作層級使用。} 雙曲面以 \texttt{arcosh} 距離成為
+度量空間，蘊含錐在定義域 $\kappa\le\lVert\mathbf{x}_s\rVert$ 上構成預序，半張角在此定義；此定義域限制是
+必須的，而非權宜（\citep{ganea2018entailment}）。相鄰的雙曲場景圖工作 \citep{wang2026hsg} 在此不作比較；
+本工作形式化的對象是錐預序。
+
+\subsection{平面性加權 Scan-to-CAD 與分片}
+\label{sec:zh-sculta}
+面元平面性權重 $w_i=1-\sigma_{min}/\sigma_{max}$ 把加權掃描編譯為分片 B-Rep 腳本；匯出為 \texttt{.glb}、
+\texttt{.step} 與 \texttt{.svg}（M-25）。\textbf{範圍：} 實體化僅限於平面與圓柱殼及剛性道具；自由曲面與有機表面留在
+4DGS 加體素 SDF 表示。分片規則與原生編譯器保留不公開；少於 128 條述句的分片為 \texttt{candidate}
+（\texttt{U-13}）。UsdPhysics 匯出為 \texttt{candidate}（\texttt{U-14}）。
+
+\subsection{可微分屏障}
+\label{sec:zh-barriers}
+$6\times6$ 屏障張量與解析 CSG SDF 疊加保持 \texttt{jvp} 安全，使碰撞項在同一個前向模式通道中貢獻導數。
+本包中沒有收據量測屏障張量對軌跡的效應，亦不為其作任何效能主張。
+
+\subsection{固定錨點深度編碼}
+\label{sec:zh-horizon}
+\begin{equation}
+I=1-0.5\,u(z),
+\label{eq:zh-anchor}
+\end{equation}
+其中 $u(z)$ 為深度的收縮徑向座標。在 $r_0=25$ 公尺下，15 公尺至 5{,}000 公尺跳變的實測地平線偏移為
+$0.000000$ 公釐；樸素最小-最大位移為 0.3816 強度（M-19，\ptag{SYNTHETIC_FIXTURE}）。
+
+\subsection{結果}
+\label{sec:zh-lorentzresults}
+\begin{table}[htbp]
+\centering
+\caption{場景圖與 Sculta 舞台閘門（M-24、M-25、M-26）。時間誤差與孔洞縮減數字並列發布。}
+\label{tab:zh-sculta}
+\small
+\begin{tabular}{@{}p{3.0cm}p{9.0cm}ll@{}}
+\toprule
+階段 & 數值 & 主張 & 來源 \\
+\midrule
+360 度盲區補全 & $+365$ 高斯（$278\to643$）；孔洞比例 $0.6725\to0.2661$；接縫 $L_1=0.0$；Huber 錨點 MAE 0.2924 公釐 & M-24 & \ptag{SYNTHETIC_FIXTURE} \\
+Sculta 導演舞台 & $z$ 誤差 0.000191 公釐（閘門 $<1$ 公釐）；地平線偏移 0.0；水密；0 非流形邊；9 個規範節點；匯出 \texttt{.glb}、\texttt{.step}、\texttt{.svg} & M-25 & \ptag{SYNTHETIC_FIXTURE} \\
+種子面元孔洞縮減 & 10{,}544 孔對配對基線 215{,}659（95.11\%）；新未填 0；16/16 檢查為真；時間 TAE 60.84 公釐 & M-26 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+盲區補全是一個 $96\times48$ 等距柱狀關鍵影格、離線 SH360 模式、float16 均值，不是多全景結果（M-24）。種子面元
+縮減不是時間精度主張：其時間絕對誤差為 60.84 公釐（M-26）。導演舞台是在後端 \texttt{sculta\_server} 上執行的
+舞台合成閘門，不是一般 CAD 品質主張（M-25）。
+
+\subsection{範圍與不主張}
+\label{sec:zh-lorentzscope}
+舞台閘門是一個組態，不是一般 CAD 品質。薄牆與拱形門洞保真度不主張：門洞收據的 $p_{99}$ 仍為 733.95 公釐與
+2{,}226.875 公釐（M-30）。360 度全景在 0 度報告 100.00 dB，這是快取同一性而非重建（M-16）。
+
+% ======================================================================
+\section{乘積流形潛空間流匹配與非諧編碼}
+\label{sec:zh-flow}
+
+\subsection{乘積流形與目標}
+\label{sec:zh-product}
+\begin{equation}
+\mathcal{M}=\bigl(\mathbb{S}^{D_{vis}-1}\bigr)^{4}\times\mathcal{L}_K^{32}\times\mathrm{SE}(3)^{K},
+\qquad
+z_t=\exp_{z_0}\!\bigl(t\log_{z_0}(z_1)\bigr),\quad
+u_t=\frac{1}{1-t}\log_{z_t}(z_1),
+\label{eq:zh-product}
+\end{equation}
+搭配條件流匹配目標 $\mathcal{L}_{CFM}=\mathbb{E}\lVert v_\theta(z_t,t)-u_t\rVert^2$。
+
+\lb{F-21}{防止流匹配步的切向速度不是軌跡方程式所定義者：分量式恆等式在球面（遠離對跖割跡點）、雙曲面
+（無限制）與 $SO(3)$（旋轉角小於 $\pi$ 時作為左平凡化體速度）成立。} 32 維乘積流形作為流形、SE(3) 螺旋曲線與
+測度論式 CFM 等價性未形式化。
+
+\subsection{Cayley 漂移，以及么正性不界定什麼}
+\label{sec:zh-cayley}
+\begin{equation}
+A=B-B^{\top},\qquad
+U(\Delta t)=\Bigl(I-\tfrac12\Delta t\,A\Bigr)^{-1}\Bigl(I+\tfrac12\Delta t\,A\Bigr).
+\label{eq:zh-cayley}
+\end{equation}
+若 $(I-\tfrac12\Delta t A)\mathbf{y}=(I+\tfrac12\Delta t A)\mathbf{z}$，則
+$\mathbf{y}-\mathbf{z}=\tfrac12\Delta t\,A(\mathbf{y}+\mathbf{z})$，故
+\begin{equation}
+\lVert\mathbf{y}\rVert^2-\lVert\mathbf{z}\rVert^2=
+\langle\mathbf{y}-\mathbf{z},\mathbf{y}+\mathbf{z}\rangle=
+\tfrac12\Delta t\,\langle A(\mathbf{y}+\mathbf{z}),\mathbf{y}+\mathbf{z}\rangle=0,
+\label{eq:zh-cayleyproof}
+\end{equation}
+因為反對稱形式在自身引數上為零。
+
+\lb{F-11}{防止 Cayley 步在精確算術下於任意有限維度不是正交的。}
+\lb{F-17}{防止求解器殘差在推演中被放大：$SO(n)$ 中的 $k$ 步封閉性與後向誤差界使殘差以加性累積。}
+Cayley 變換的半群律為假，既不宣稱也不證明；後向誤差界是實數算術的，不模擬 IEEE-754。
+
+\paragraph{明確不主張。} 么正性界定潛空間向量的能量，\emph{不}界定長推演中的語意或度量漂移。100 步的實測原始
+相對漂移為 $1.06096\times10^{-5}$ 與 $1.62721\times10^{-5}$（M-13），且存在重新歸一化步驟並報告其效果（M-14）。
+精確守恆是定理（F-05、F-11），不是量測。
+
+\paragraph{系統選擇。} 斜生成元的區塊 $2\times2$ Givens 參數化以 $\mathcal{O}(D)$ 算術保持精確么正性，
+對照稠密解為 $\mathcal{O}(D^3)$（\citep{hairer2006geometric}）。\textbf{狀態：} 設計主張，非本包收據。
+
+\subsection{位置編碼，去猜想化}
+\label{sec:zh-encoding}
+頻率表是前 16 個黎曼 $\zeta$ 零點縱座標除以第一個，串接前 16 個質數的 $\ln p_k$。\textbf{兩半都是公開數學。}
+
+\paragraph{歷史來源，非主張。} $\zeta$ 半部源自 Montgomery--Odlyzko 綱領（\citep{montgomery1973paircorrelation,odlyzko1987spacings}），其為漸近的、以黎曼猜想為條件的，且對
+有限表沉默。\textbf{本專論不作任何 GUE 或隨機矩陣主張}，亦不對縱座標的線性無關性作主張（該問題開放）。來源註記
+位於證據等級之外（\texttt{U-18}）。
+
+\paragraph{所主張並證明者（F-14）。} 質數的對數在 $\mathbb{Q}$ 上線性無關（\citep{hardywright2008numbers}）；雙對數質數旋轉編碼在二的冪次傅立葉
+特徵為週期之處是單射（\citep{su2021roformer}）；可分軸向地板恆等式由 0.2003 對角峰值解釋實測的 0.72--0.76 旁瓣地板：對軸可分離編碼，
+沿一軸的位移使向量三分之二不變，故 $C(\Delta,0,0)=\tfrac23+\tfrac13 C_{1D}(\Delta)$，在
+$C_{1D}=0.2003$ 時給出 $22003/30000=0.7334$。
+\lb{F-14}{防止位置編碼在二的冪次傅立葉特徵週期之處被宣稱單射，並防止軸向旁瓣地板被誤讀為頻率集合的缺陷。}
+
+\paragraph{已揭露的缺陷。} 合併表並非均勻分離 --- 最小成對間距 0.013669，而 $\zeta$ 半部內部為 0.105042；
+六個跨庫間距小於 0.05；最接近精確二次諧波為 0.0295\% --- 因此不作聚集主張，也不作 GUE 主張
+（\texttt{FAILURE-SHOWCASE.md} \S23）。
+
+\subsection{拉回物理與 $C^1$ 邊界}
+\label{sec:zh-pullback}
+物理度量項以 $\mathcal{O}(1)$ 雅可比記憶體的前向模式 \texttt{jvp} 拉回。\textbf{範圍：} 拉回對象一般為半正定，
+不是黎曼度量。\S\ref{sec:zh-contraction} 的 $C^1$ 而非 $C^2$ 接縫正是此正則化器看到的正則性邊界。本包中沒有收據
+量測拉回物理的結果。
+
+\subsection{結果}
+\label{sec:zh-flowresults}
+\begin{table}[htbp]
+\centering
+\caption{位置編碼遠場旁瓣（M-11、M-12）。抑制僅限對角；軸向地板是結構性的。}
+\label{tab:zh-sidelobes}
+\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+編碼 & 對角峰值 & 軸向峰值 & 對角均值 & 主張 & 來源 \\
+\midrule
+二的冪次傅立葉 & 1.0000 & --- & 0.1551 & --- & \ptag{SYNTHETIC_FIXTURE} \\
+$\zeta$ 零點加對數質數 & 0.2003 & 0.7587 & 0.0464 & M-11, M-12 & \ptag{SYNTHETIC_FIXTURE} \\
+對數質數（匹配 BF16） & 0.1620 & 0.7244 & --- & M-12 & \ptag{SYNTHETIC_FIXTURE} \\
+對數質數（RMS） & 0.1631 & 0.7289 & --- & M-12 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Cayley 漂移與能量（M-13、M-14），附 float64 驗證器對照（M-44）。精確守恆列為定理（F-05、F-11），非量測。}
+\label{tab:zh-cayley}
+\small
+\begin{tabular}{@{}p{3.9cm}p{6.9cm}ll@{}}
+\toprule
+量 & 數值 & 主張 & 來源 \\
+\midrule
+Cayley 原始相對範數漂移，100 步 & $1.06096\times10^{-5}$（A）/ $1.62721\times10^{-5}$（B） & M-13 & \ptag{SYNTHETIC_FIXTURE} \\
+重新歸一化視覺能量，100 步 & 4.00132 至 3.99993，最大漂移 0.007011（A）；3.99962 至 4.00088，最大漂移 0.004549（B） & M-14 & \ptag{SYNTHETIC_FIXTURE} \\
+Float64 驗證器對照 & 每步最大相對範數漂移 $3.671\times10^{-16}$；max $|U^{\top}U-I|$ $8.882\times10^{-16}$ & M-44 & \ptag{SYNTHETIC_FIXTURE} \\
+精確算術（定理） & $\lVert U\mathbf{z}\rVert=\lVert\mathbf{z}\rVert$；$U^{\top}U=I$ & F-05, F-11 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+抑制僅限對角：遠場對角峰值由 1.0000 降至 0.2003（4.99$\times$），對角均值由 0.1551 降至 0.0464，而軸向旁瓣仍為
+0.7587（$\zeta$）、0.7244（對數）與 0.7289（對數 RMS）（M-11、M-12）。角色群正交性殘差 $|\det R-1|$ 在兩次
+執行中皆 $\le 3.58\times10^{-7}$（M-10）。
+
+\subsection{範圍與不主張}
+\label{sec:zh-flowscope}
+模式 I 收據為短時域、低解析度；它們驗證架構而非視覺品質。編碼的通道分配、歸一化常數與 Selberg 橋權重保留不
+公開。模式 II 外觀來自外部模型，由第 5 章閘控，從不當作原生合成呈現。
+
+% ======================================================================
+\section{時空尺度鎖定、離軸視錐與閘控整合}
+\label{sec:zh-scalelock}
+
+\subsection{Sim(3) 歧義與調和鎖定}
+\label{sec:zh-sim3}
+單目深度與擴散烘焙場館僅存在至相似歧義 $\mathbf{X}\sim sR\mathbf{X}+\mathbf{t}$。尺度鎖定使用 Huber 疊代重加權
+最小平方 \citep{huber1964robust}，
+\begin{equation}
+\rho_\delta(r)=
+\begin{cases}
+r^2/2,&|r|\le\delta,\\
+\delta(|r|-\delta/2),&|r|>\delta,
+\end{cases}
+\qquad
+\nabla^2_{(x,y,t)}s=0,
+\label{eq:zh-huber}
+\end{equation}
+並對對數尺度場 $s$ 施加 $(2+1)D$ Dirichlet 調和鎖定。表~\ref{tab:zh-huber} 把釘住目標誤差與錨點統計並列報告；
+兩者不得單獨引用。
+
+\begin{table}[htbp]
+\centering
+\caption{Huber 尺度鎖定與錨點統計（M-20、M-21）。釘住的 1.0673 公釐數字必須與錨點 MAE 477.752 公尺、
+RMSE 2{,}183.703 公尺並列發布。}
+\label{tab:zh-huber}
+\small
+\begin{tabular}{@{}p{3.7cm}p{7.9cm}ll@{}}
+\toprule
+量 & 數值 & 主張 & 來源 \\
+\midrule
+釘住目標深度誤差 & 注入仿射（尺度 3.25、位移 0.14）加 10\% 離群下 1.0673 公釐（0.0219\%）；閘門 $<5$ 公釐 & M-20 & \ptag{SYNTHETIC_FIXTURE} \\
+錨點統計 & 錨點 MAE 477.752 公尺；RMSE 2{,}183.703 公尺，涵蓋 16{,}150 個錨點，視差模式；擬合尺度 0.3077、位移 $-0.0431$ & M-21 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{來源遮罩邊界條件}
+\label{sec:zh-pinset}
+僅有 \ptag{REAL_SENSOR} 深度與水密 B-Rep 深度進入 Dirichlet 釘住集合。生成填補帶有來源位元，
+\textbf{永遠不得成為硬性度量錨點}：它可以被條件化、渲染與合成，但不能釘住調和尺度場。當錨點覆蓋低於門檻時，
+閘門棄權而非通過。
+
+\subsection{離軸共線視錐}
+\label{sec:zh-frustum}
+\begin{equation}
+K_{roi}R_{w2c}=S_{crop}K_{master}R_{w2c},
+\qquad
+Z_1/Z_2=(v_2-v_h)/(v_1-v_h).
+\label{eq:zh-frustum}
+\end{equation}
+
+\lb{F-16}{防止把 ROI 裁切當作任意重取樣：相機座標深度在旋轉下經主內參與 ROI 內參相同；ROI 像素射線是對應的
+主副矩形射線；水平感測器的垂直消失點在無窮遠；且 --- 負面結果 --- 平移 $c_y$ \textbf{不}消除俯仰相機的有限垂直
+消失點，這正是需要整流單應 $H=K_{\text{shift}}R_{\text{pitch}}(\theta)^{\top}K^{-1}$ 的原因。}
+整流單應僅描述，不主張。僅理想連續針孔：不證明射線錐或可見性等價、遮擋順序、鏡頭畸變或重取樣。
+
+\subsection{三態一致性閘門}
+\label{sec:zh-tristate}
+閘門有三種結果：\texttt{accepted}、\texttt{rejected}、\texttt{abstain}。\textbf{棄權是第一等結果，而非決定失敗}：
+當錨點覆蓋低於門檻、釘住集合為空或已被來源遮罩、或殘差高於閘門而覆蓋不足以支持決定時，它就是正確的回傳。
+只回傳通過或失敗的閘門會默認地把生成像素提升為度量錨點。
+
+\subsection{結果}
+\label{sec:zh-scalelockresults}
+\begin{table}[htbp]
+\centering
+\caption{所述 $192\times128$ 解析度下的度量維度閘門（M-18、M-19、M-22、M-23），附來源標籤。此度量閘門不是 4K 結果。}
+\label{tab:zh-metric}
+\small
+\begin{tabular}{@{}p{3.7cm}p{8.1cm}ll@{}}
+\toprule
+閘門 & 數值 & 主張 & 來源 \\
+\midrule
+針孔像素至公尺反投影 & 最大尺度誤差 0.8333\%（閘門 $<2.0$\%）；最大深度誤差 0.937 公釐；Pl\"ucker 單位誤差 $5.96\times10^{-8}$；正交性 $1.30\times10^{-8}$ & M-18 & \ptag{SYNTHETIC_FIXTURE} \\
+地平線偏移 & $r_0=25$ 公尺下 15 公尺至 5{,}000 公尺跳變 0.000000 公釐；樸素最小-最大位移 0.3816 強度 & M-19 & \ptag{SYNTHETIC_FIXTURE} \\
+Y-up 1:1 公尺資產匯出 & GLB $1.9997\times1.9997$ 公尺（誤差 0.0163\%）；USDA Y-up 含 \texttt{metersPerUnit}；32 位元 EXR AOV 來回最大絕對誤差 0.0（\citep{openexr2023layout}） & M-22 & \ptag{SYNTHETIC_FIXTURE} \\
+ComfyUI 工作流有效性 & 6/6 工作流有效（UI v0.4 與 API）；9 個已登錄 Riemann 節點 & M-23 & \ptag{SYNTHETIC_FIXTURE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+度量維度驗證在 $192\times128$ 像素、16 張影格、$36\times24$ 公釐感測器上的 24 公釐鏡頭、推軌範圍 7.0 公尺至 3.0 公尺
+下執行（M-18）。工作流有效性與資產匯出圖形是結構性檢查，不是渲染品質主張（M-22、M-23）。度量閘門為
+$192\times128$，從不以其他方式描述。
+
+\subsection{範圍與不主張}
+\label{sec:zh-scalelockscope}
+無 4K 結果（N-10；\texttt{U-11}）。不主張真實遮擋下的門洞效能（N-11；M-30）。無未釘住的單目對照：1{,}224.6 公釐
+的未釘住數字沒有已定位的收據，為 \texttt{candidate}（\texttt{U-07}）。$1024\times1024$ 在 60 毫秒以下的 Dirichlet
+調和延遲閘門由測試斷言，其記錄的是通過與否，不是量測到的分布（M-29）。
+
+% ======================================================================
+\section{驗證信任邊界、實證消融與否證}
+\label{sec:zh-verif}
+
+\subsection{信任邊界與規格到浮點落差}
+\label{sec:zh-trust}
+\paragraph{核心保證什麼。} 兩個 Lean~4.36.0 層 \citep{demoura2021lean4} 都已驗證，皆零 \texttt{sorry}，且皆審計為僅依賴 \texttt{propext}、
+\texttt{Classical.choice} 與 \texttt{Quot.sound}。核心層 \texttt{sample/} 不使用 Mathlib；
+\texttt{sh sample/check.sh} 印出 \texttt{OK: 0 sorry} 並以 0 結束；它承載 F-01--F-08 列。Mathlib 層
+\texttt{sample-mathlib/} 固定於 Mathlib \citep{mathlib2020lean} \texttt{v4.36.0}（提交 \texttt{fc4f59e5}）：九個模組、207 條定理與 88 條
+引理，全部 295 條宣告以 \texttt{\#print axioms} 審計；\texttt{sh sample-mathlib/check.sh} 印出
+\texttt{OK: 0 sorry} 並以 0 結束；它承載 F-09--F-21 列。Lean 本身為 4.36.0（提交
+\texttt{611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}）。兩檔案皆不含 \texttt{sorry}、\texttt{axiom}、
+\texttt{native\_decide}、\texttt{partial} 或 \texttt{unsafe}。
+
+機器檢驗定理的意義是狹窄而精確的：核心接受了所述公式的一個證明項，來自所述工具鏈。它是關於 Lean 檔案中形式
+對象的陳述。引用它的英文主張是另一個步驟，每一列的範圍註記就是宣告此步驟之處。兩層皆不證明以下事項，下列也
+一律不主張：收縮在任何接縫點為 $C^2$ 或為 $C^{1,1}$（已證明 $C^1$、每個 $x$ 的明確 Fr\'echet 導數、至
+$B_2(0)$ 的同胚、以及一個接縫點上 $\neg C^2$）；仿射不變度量、測地線距離或長度最小化；32 維乘積流形作為
+流形、port-Hamiltonian 項、多軸旋轉合成、SE(3) 螺旋曲線或測度論式 CFM 等價性；Cayley 變換的半群律（為假）；
+任何 IEEE-754 行為；蘊含錐的 $\arcsin$ 角度詮釋、錐反對稱性、流形或路徑長度結構、場景圖層級；任何射線錐或
+可見性等價、遮擋順序、鏡頭畸變、非線性扭曲或離散化。
+
+\paragraph{審閱者應套用的五項信任假設。}
+\begin{enumerate}
+\item \textbf{陳述忠實度} --- Lean 陳述是否說出英文句子所說？\emph{處置：} 矩陣每一列逐字記錄定理名稱，附「未證明
+什麼」的範圍註記；正文僅引用已證明的方向；獨立驗證器以標準庫重新實作已發布方程式，供兩者比對（\S\ref{sec:zh-trust}）。
+\emph{殘餘：} 範圍註記是緩解，不是每個英文轉述都緊緻的證明。
+\item \textbf{模型忠實度} --- Lean 模型是否匹配系統的狀態與算術？\emph{處置：} 每一限制皆具名 --- $\mathbb{Q}$ 值
+向量、$2\times2$ Gram 矩陣、$3\times3$ Cholesky、單軸單角 Rodrigues 曲線 --- 且一般結果僅在任意有限維度證明處引用。
+\emph{殘餘：} 協方差場、32 維乘積結構、屏障張量與資料路徑未形式化。
+\item \textbf{程式碼至 Lean 的轉譯} --- 出貨程式碼是否與 Lean 一致？\emph{處置：} 對應關係是共享的方程式，記錄於
+矩陣，並由獨立標準庫驗證器量測（M-44）：收縮來回最大誤差 $2.710\times10^{-13}$ 公尺；$C^1$ 接縫差商收斂至
+$1/r_0=0.04$ 每公尺；Cayley 100 步 float64 每步最大相對範數漂移 $3.671\times10^{-16}$，max
+$|U^{\top}U-I|=8.882\times10^{-16}$；雙曲面不變量殘差 0.0；地平線比相對誤差 $3.851\times10^{-14}$；視錐恆等式殘差
+$2.274\times10^{-13}$。\emph{殘餘：} 生產引擎不從 Lean 提取，本包中沒有任何定理是關於 Python 的定理。驗證器展示
+已發布方程式在取樣點上，而非出貨程式碼的全稱性質。
+\item \textbf{遞移公理檢查} --- 定理是否依賴未證明之事？\emph{處置：} 全部 295 條宣告以 \texttt{\#print axioms}
+審計；僅報告 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}；無 \texttt{axiom} 宣告與
+\texttt{native\_decide}。\emph{殘餘：} 三條標準公理與檢查它們的工具鏈如同任何 Lean 開發一樣被信任。
+\item \textbf{核心與沙箱完整性} --- 檢查器是否如其自稱？\emph{處置：} 固定的 Lean 與 Mathlib 提交、以 0 結束的檢查
+腳本、逐字記錄的定理陳述，以及列於 \texttt{SHA256SUMS} 的收據雜湊；所發布程式樹的套件由 2026-12-24 執行認證
+（\texttt{T-07}）。\emph{未處置：} 作業系統、CPU、編譯器或被替換的核心。固定版本字串不是已驗證的二元檔；審閱者
+應在乾淨沙箱中重建。
+\end{enumerate}
+
+\paragraph{規格到浮點的落差。} Lean 結果是在精確有理數與實數上，而非 IEEE-754。落差有四個可見成分。
+(a) \emph{算術捨入：} 精確範數守恆是定理（F-05、F-11），而 100 步實測原始相對漂移為 $1.06096\times10^{-5}$ 至
+$1.62721\times10^{-5}$（M-13），並有報告其效果的重新歸一化步驟（M-14）。(b) \emph{超越函數求值：} 曲率因子上
+$\exp$ 與 $\log$ 的出現完全在 Lean 陳述之外。(c) \emph{表~\ref{tab:zh-protocol} 的 dtype 映射：} 關於 $n$ 維實
+矩陣的定理不刻畫 binary16 儲存、float32 Cholesky 或 $\texttt{mps}$ 上的自動 FP32 回退；協定是此映射被固定之處，
+它是紀律而非證明。(d) \emph{已卸除的假設：} $r_0\neq0$、$\det L\neq0$、滿秩、$\theta<\pi$、排除的對跖割跡點。
+滿秩步驟的可判定形式本身已被檢查（\texttt{jacobian\_det\_neq\_zero}，F-18）；其餘為運行期前置條件。
+
+\paragraph{量測落差的差分測試架。} \texttt{verifier/} 以標準庫重新實作已發布方程式，且明確 \emph{不是}生產引擎；
+其數字不必匹配私有收據（\texttt{M-44} 範圍）。它在三處量測落差。第一，精確陳述對 float64：上述 M-44 殘差，由
+$2.7\times10^{-13}$ 到 0.0。第二，float64 對 float16 與 bfloat16 儲存：單圖幅 FP16 RMS 在 $0.5$ 公尺為 0.1099 公釐、
+$10$ 公尺為 2.0733 公釐、$25$ 公尺為 4.5856 公釐、均勻球上為 3.9425 公釐，對照 ECEF 尺度座標的 BF16 截斷 RMS
+$3.4106\times10^{7}$ 公釐（M-45；皆為三維 RMS）。第三，座標路徑的兩階段分離：\S\ref{sec:zh-ablation} 的四向消融
+（M-46）。測試架與私有收據不同之處，差異被記錄而非調和：原始 ECEF 欄不同（$1.176\times10^{7}$ 公釐對
+$4.1116\times10^{6}$ 公釐），因兩者使用不同捨入與取樣。
+
+\paragraph{落差是什麼與不是什麼。} 本包中沒有定理界定運行期計算的 IEEE-754 誤差。F-17 的後向誤差界限制求解器
+殘差如何累積（加性、無指數放大），但不模擬 IEEE-754 算術；守恆陳述 F-05 與 F-11 是關於精確算術的定理，不是量測。
+等級表把兩者分開：\texttt{formally-proved} 附於精確陳述，\texttt{hardware-benchmarked} 附於量測到的浮點結果及其
+收據。縮小落差需要 binary16 與 binary32 的形式模型以及生產程式碼的提取；兩者皆不主張，測試架是替代品，其限制是
+它取樣點並檢查方程式，而非追蹤執行。
+
+\subsection{模型、資料與算力會計}
+\label{sec:zh-accounting}
+表~\ref{tab:zh-accounting} 在本包中\textbf{不完整}。無法在不接觸私有引擎的情況下填入的欄位被標記，而非估計：
+沒有捏造參數數量、骨幹身分、資料集規模、切分或裝置小時數，也沒有猜測任何範圍。
+
+\begin{table}[htbp]
+\centering
+\caption{模型、資料與算力會計。\textbf{狀態：本包中不完整。} 標記欄位不作估計。}
+\label{tab:zh-accounting}
+\small
+\begin{tabular}{@{}p{3.5cm}p{10.6cm}@{}}
+\toprule
+欄位 & 本包中的值 \\
+\midrule
+參數數量 & 不在私有引擎之外提供 \\
+凍結骨幹身分 & 不提供；外觀來自外部預訓練影片與圖像模型，其凍結；其身分僅記錄於私有清單 \\
+資料集規模與切分 & 不提供；沒有公開收據帶有規模或切分 \\
+裝置小時 & 無收據記錄 \\
+硬體型號 & 未記錄；收據點名 Apple Silicon \texttt{mps}、Metal 光柵路徑與一顆 Jetson CPU，無型號 \\
+PyTorch 版本 & 無收據記錄 \\
+dtype 紀律 & 已記錄（表~\ref{tab:zh-protocol}） \\
+等級會計 & 21 列 \texttt{formally-proved}（F-01--F-21）；量測、測試與結構列見證據對主張矩陣 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{依來源分開的元件消融}
+\label{sec:zh-ablations}
+消融依來源標籤報告且從不合併。合成夾具與實體擷取在下列各自區塊中出現；兩區塊間無共用列。此兩區塊為不編號
+表格，使失敗帳本保留綱要的編號，即表~\ref{tab:zh-failures}。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{3.7cm}p{9.4cm}l@{}}
+\toprule
+\multicolumn{3}{@{}l@{}}{\textbf{合成夾具區塊 --- 僅 \ptag{SYNTHETIC_FIXTURE}；永不與實體擷取合併}} \\
+\midrule
+量 & 數值 & 主張 \\
+\midrule
+離軸門洞，固定遮罩 & 對 1：MAE 678.464 至 15.908 公釐，$p_{99}$ 1{,}033.385 至 733.951 公釐；對 2：MAE 273.498 至 104.747 公釐，$p_{99}$ 2{,}226.875 公釐不變 & M-30 \\
+離線橋接深度導引（約 60 萬像素，\emph{合成、無雜訊、靜止}） & 原始整數公釐深度最大 0.462 公釐 / RMS 0.06676；預設捨入投影與混合最大 20.484 / RMS 0.38221；可選像素中心融合最大 0.461 / RMS 0.06669；導引混合 608{,}000 像素中的 1{,}171（0.193\%）；估計姿態貢獻至多 1.963 公釐位移 & M-32 \\
+跨機器合成重現 & Mac 與 Jetson CPU 完全相同：1{,}433{,}600 次回傳、150 對 RGB-D、2{,}100 個 LiDAR 姿態、最大旋轉 179.99943 度；合成半轉 & M-35 \\
+確定性回放 & 覆蓋 XOR 0 像素；不透明度 $p_{99}$ 絕對差 $4.768\times10^{-7}$；相機差 0.0；節點時序不同 & M-27 \\
+Metal 對等性 & 深度 $5.215\times10^{-8}$、rgb $5.364\times10^{-7}$、normals\_enu $1.967\times10^{-6}$、不透明度 $2.384\times10^{-7}$、分類差 0 & M-28 \\
+離線 LiDAR-慣性姿態誤差 & 41 個姿態 10.63 公釐 / 0.517 度；替代組態 10.63--12.84 公釐與 0.733--0.818 度；僅離線、合成或夾具資料 & M-36 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{3.7cm}p{9.4cm}l@{}}
+\toprule
+\multicolumn{3}{@{}l@{}}{\textbf{實體擷取區塊 --- 僅 \ptag{REAL_SENSOR}；永不與合成夾具合併}} \\
+\midrule
+量 & 數值 & 主張 \\
+\midrule
+靜止載具殘差 & 12 月 14 日中位數 530.83 公釐（$+90\,\deg$ 時 57.11 公釐）、$p_{95}$ 659.42 公釐、偏航峰值 88.6 度；12 月 16 日：中位數 391.70 與 433.52 公釐、6.91 與 21.47 公釐、$p_{95}$ 21.92 與 116.18 公釐 & M-33 \\
+兩個競爭的安裝估計 & 記錄值前 91.67、右 23.69、下 80.41 公釐；直接板估 113.81 / 21.05 / 20.95 公釐；相對勝者隨子集改變；\textbf{兩者皆未採用} & M-34 \\
+現場遙測快照 & 11.246 伏特、LiDAR 9.98 赫茲、RGB 14.96 赫茲、0 JT128 UDP 遺失、6 個 pod 服務保留行程 ID 且 0 次自動重啟；單一快照 & M-37 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+實體區塊不支持配準主張：真實登錄表為空且被封鎖，現場配準未經驗證（N-08）。橋接夾具既不建立實體感測器精度，
+也不建立運動效能（N-12）。
+
+\subsection{長時域漂移與多角色隔離}
+\label{sec:zh-horizon2}
+潛空間範數守恆\emph{不是}推演保真度：向量可以保持其範數，而它所編碼的場景在漂移。與時域漂移有關的收據如下。
+\emph{重訪誤差：} 0 度重訪報告 RGB PSNR 100.00 dB 與深度 RMSE 0.0000 公尺，這是逐位元組相同的快取，不是獨立重渲染
+（M-16）；有意義的持久性數字是 180 度整合 PSNR 34.48/34.49 dB（M-17）。\emph{時間對齊誤差：} 種子面元孔洞縮減
+帶有 60.84 公釐的時間絕對誤差（M-26）；360 度盲區補全在單一 $96\times48$ 關鍵影格上報告接縫 $L_1=0.0$ 與
+Huber 錨點 MAE 0.2924 公釐（M-24）。\emph{跨視窗面元成長：} 高斯由 295 增至 1,818，快取不透明度 0.000 至 0.875
+（180 度整合，M-17）；盲區補全增加 365 個高斯（$278\to643$，M-24）。
+
+\paragraph{來源閘控整合對未閘控變體。} 撰寫時在兩棵私有樹中皆未定位到未閘控對照的收據。因此此比較\emph{不報告}，
+也不為其宣稱任何數字。此狀況與證據對主張矩陣的 candidate 列相同，予以揭露而非掩蓋。
+
+\paragraph{多角色隔離。} 已量測的是角色群正交性殘差：$|\det R-1|$ 為 $2.38\times10^{-7}$（A）與 $3.58\times10^{-7}$
+（B），$|R^{\top}R-I|$ 為 $4.17\times10^{-7}$ 與 $4.77\times10^{-7}$（M-10），在 $K$ 角色 $SE(3)^K$ 因子上。
+沒有帶時域的多角色隔離收據；4K 多角色影片為 \texttt{candidate}（\texttt{U-11}）。因此多角色隔離在長推演上
+僅到此殘差為止，未被證明。
+
+\subsection{失敗展示}
+\label{sec:zh-failures}
+負面結果是第一等貢獻，記錄於 \texttt{FAILURE-SHOWCASE.md}，並指向主張矩陣的收據。表~\ref{tab:zh-failures} 摘要
+帳本：已發布的收縮雅可比係數及其機器檢驗更正；頻率表的近碰撞；稻草人式大地測量基線；未解決的門洞尾端；快取
+同一性 PSNR；軸向旁瓣；校正歧義；以及收據對程式樹落差。
+
+\begin{table}[htbp]
+\centering
+\caption{失敗帳本摘要（詳見 \texttt{FAILURE-SHOWCASE.md}）。每列具名何者出錯、正文現在如何說。}
+\label{tab:zh-failures}
+\small
+\begin{tabular}{@{}p{2.6cm}p{8.4cm}p{1.4cm}@{}}
+\toprule
+項目 & 紀錄顯示什麼 & 出處 \\
+\midrule
+已發布雅可比係數 & 外分支雅可比曾發布為 $f'(r)/r-f(r)/r^2$；正確的秩一係數是 $f'(r)/r^2-f(r)/r^3$，發布形式差 $1/r$ 因子，且在兩係數皆消失的接縫處不可見。四點中心差分雅可比與更正形式吻合至 $10^{-10}$，與發布形式差異達 5.35。由對抗性審閱發現；現已機器檢驗（F-15）。 & \S22 \\
+頻率表近碰撞 & 最小成對間距 0.013669，而 $\zeta$ 半部內為 0.105042；六個跨庫間距小於 0.05；最接近精確二次諧波 0.0295\%。無聚集或 GUE 主張。 & \S23 \\
+稻草人式大地測量基線 & 頭條對比混淆了原點相減與收縮。FP64 原點相減本身消除行星誤差；收縮改變 10 公尺精度 4.6\%，且在單一圖幅中超過 26 公尺更差（M-46）。 & \S24 \\
+未解決的門洞尾端 & 固定遮罩門洞 $p_{99}$ 仍為 733.951 公釐（對 1）與 2{,}226.875 公釐（對 2，不變）；合成精確平面房間不建立真實遮擋。 & \S3 \\
+快取同一性 PSNR & 0 度的 100.00 dB 是逐位元組相同的快取影格，不是重建；有意義的持久性數字是 180 度 34.48/34.49 dB（M-16、M-17）。 & \S6 \\
+軸向旁瓣 & 對角抑制由 1.0000 至 0.2003（4.99$\times$），軸向旁瓣仍為 0.7587、0.7244、0.7289；地板是結構性的（M-12）。 & \S4 \\
+校正歧義 & 兩個安裝估計競爭，勝者隨子集改變；兩者皆未採用；現場配準未經驗證（M-34、N-08）。 & \S9 \\
+收據對程式樹落差 & 同一根目錄的套件收據收集到 290、348、543、563 項；計數不可比較；\texttt{PRIVATE-CORE} 在 \texttt{ee9b7b9} 有 44 個未提交修改；\texttt{PRIVATE-PHASES13-15} 非 git 檢出；當前程式樹由 \texttt{T-07} 認證。 & \S16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{效度威脅}
+\label{sec:zh-threats2}
+\begin{itemize}
+\item \textbf{時間點收據。} 收據認證它被產出的程式樹。私有核心停在 \texttt{ee9b7b9} 有 44 個未提交修改，候選樹是
+基於補丁的候選而非 git 檢出，只有 \texttt{R-recheck-20261224} 描述當前狀態（P-01）。
+\item \textbf{跨執行計數不可比較。} 同一根目錄在程式樹與外掛設定改變下收集到 290、348、543、563 項；這些計數
+絕不可相加或引為「該」測試數，290 項收據為歷史（N-09、T-05）。
+\item \textbf{兩次執行，無區間。} 兩次獨立執行不同時，兩值以範圍發布。任何地方都不宣稱信賴區間；兩次執行樣本無法
+支持。沒有執行被丟棄：首次完整套件執行在主機競爭下兩個延遲測試失敗，孤立重跑時兩者原樣通過（T-04）。
+\item \textbf{合成夾具。} 橋接夾具為合成、無雜訊、靜止（M-32、N-12）；門洞夾具為精確平面的合成房間（M-30）；
+跨機器重現為合成半轉（M-35）；\S\ref{sec:zh-ablations} 的消融以來源區塊報告且從不合併。
+\item \textbf{保留常數。} 編碼的通道分配、歸一化常數與 Selberg 橋權重、分片規則與原生編譯器保留不公開；收據僅以
+SHA-256 雜湊發布，置於邏輯根 \texttt{PRIVATE-CORE} 與 \texttt{PRIVATE-PHASES13-15}，路徑映射僅供 NDA 下審閱者。
+因此讀者可核對雜湊，但無法僅由公開儲存庫重算收據。
+\item \textbf{\S\ref{sec:zh-threats} 的兩項結構性威脅。} 私有程式樹不在乾淨提交（P-01）；套件收據為歷史，當前程式樹
+僅由 2026-12-24 執行認證（T-07）。
+\item \textbf{信任邊界的範圍。} 機器檢驗什麼見 \S\ref{sec:zh-trust}；規格到浮點落差由取樣點的測試架量測，而非關於
+IEEE-754 的定理。
+\end{itemize}
+
+% ======================================================================
+\section{相關工作、運行範圍邊界與結論}
+\label{sec:zh-related}
+
+\subsection{逐方程式比較}
+\label{sec:zh-related2}
+表~\ref{tab:zh-taxonomy} 的四項比較在此依各方法所取的狀態與更新方程式重述。比較為定性且不含數值主張；
+\texttt{references.bib} 中每個 DOI 已於 2026-12-24 解析；無 DOI 的條目屬於不鑄造 DOI 的類型，仍需作者確認。
+
+\paragraph{端到端影片潛空間擴散。} 狀態是潛空間影片詞元序列；更新是朝資料分布驅動的學習去噪場（或流常微分方程，參 \citep{lipman2023flowmatching}），
+迴路中沒有度量狀態。\emph{既有方法勝過本工作之處：} 外觀、運動與網路規模可得的場景廣度；本專論不生成可比擬
+影像，也不訓練此類模型（N-01）。\emph{本工作新增什麼：} 度量幀、正定協方差狀態、水密實體，以及可讓外部生成器在
+其中運行的射影閘門，每個像素帶來源標籤；閘門可回傳 \texttt{abstain}。\emph{代價：} 基底本身沒有外觀模型，必須
+搭配外部生成器；需在 FP16 潛變數旁並存 FP64 錨點；不能作為影像品質方法評估。
+
+\paragraph{3D 快取條件化影片迴路。} 狀態是快取輻射場，典型為 3D 高斯（\citep{kerbl2023gaussiansplatting}），置於場景中並光柵化以條件化影片生成器
+\citep{ren2025gen3c}；快取更新是歐氏的。\emph{既有方法勝過本工作之處：} 單一場景的即時渲染，以及遠超本工作一切量測的光度保真度。
+\emph{本工作新增什麼：} 作用中圖幅內 10 公尺約 2 公釐逐軸 RMS 的 FP16 安全座標；不可能離開正定錐的協方差演化；
+以量測而非假設得到的快取持久性（180 度整合 34.48/34.49 dB、不透明度 0.000 至 0.875、295 至 1,818 高斯，M-17），
+並把 0 度 100 dB 快取同一性撤回為品質主張（M-16）。\emph{代價：} 協方差作為流形上的 FP32 因子承載；度量閘門為
+$192\times128$（M-18），不主張 4K 結果（N-10）。
+
+\paragraph{流形原生潛空間引擎。} 狀態是流形上的一點 --- 球面、雙曲面或其乘積 --- 更新是測地線或特異聯絡步
+\citep{chen2024rfm,weijler2026latentrfm,lu2026gae}。
+\emph{既有方法勝過本工作之處：} 全學習幾何與流形上的端到端訓練。\emph{本工作新增什麼：} 行星級大地測量錨點
+（FP64 之 ECEF 至 ENU）；球面、雙曲面與 $SE(3)$ 因子的乘積，附機器檢驗的分量式軌跡恆等式（F-21）與 $SO(n)$ 中
+$k$ 步 Cayley 封閉性（F-17）；條件化的來源規則。\emph{代價：} 模式 I 收據為短時域、低解析度，僅驗證架構；
+32 維乘積流形未作為流形形式化；不作視覺品質主張。
+
+\paragraph{LiDAR-視覺 SLAM。} 狀態是以公尺計的帶地標姿態圖；更新是慣性、LiDAR 與視覺因子的因子圖最佳化
+\citep{zheng2025fastlivo2}。
+\emph{既有方法勝過本工作之處：} 即時姿態估計、現場驗證的穩健性、成熟的因子圖工具；本工作不取代生產級因子圖
+LiDAR-慣性 SLAM 系統（N-02）。\emph{本工作新增什麼：} 把生成輸出維持在度量幀內；掃描的實體編譯；約束的來源
+標籤准入。離線 LiDAR-慣性姿態誤差在合成或夾具資料上為 41 個姿態 10.63 公釐 / 0.517 度（M-36），現場配準未經
+驗證（N-08）。\emph{代價：} 無即時控制主張；開環導航不安全 --- 修正前發生 27 次撞牆穿透（M-15、N-07）。
+
+\subsection{運行範圍邊界}
+\label{sec:zh-opscope}
+本基底是正確工具之處：作為必須保持度量真相與來源的迴路之幾何基底與運行期一致性閘門 --- 三維快取世界模型、
+地理空間數位孿生，以及對生成器所產像素的稽核。不是正確工具之處：
+\begin{enumerate}
+\item \textbf{物理精度主張。} 不主張真實遮擋下的門洞效能（N-11；$p_{99}$ 733.95 公釐與 2{,}226.875 公釐，M-30）；
+不主張 4K 證據（N-10；度量閘門在 $192\times128$ 執行，M-18）；現場感測器配準未經驗證（N-08）；橋接夾具既不建立
+實體感測器精度，也不建立運動效能（N-12）。
+\item \textbf{即時控制。} 無即時控制主張。$1024\times1024$ 的 60 毫秒 Dirichlet 調和延遲閘門由記錄通過與否的測試
+斷言，不是量測分布（M-29）；96 赫茲避障為 \texttt{candidate}（\texttt{U-05}）；開環導航不安全（N-07）。
+\item \textbf{任何需要私有引擎的用途。} 保留常數與私有產物 --- 分片規則、原生編譯器、編碼常數、收據路徑映射 --- 不在
+本包中。依賴它們的用途超出主張：少於 128 條述句的分片規則（\texttt{U-13}）、UsdPhysics 匯出（\texttt{U-14}）、
+SH3 重打光調色盤（\texttt{U-15}）與 physics 套件（\texttt{U-16}）皆為 \texttt{candidate}。
+\end{enumerate}
+
+\subsection{結論}
+\label{sec:zh-conclusion}
+\paragraph{已證明者。} 兩個 Lean~4.36.0 層中的二十一列，零 \texttt{sorry}，審計至 \texttt{propext}、
+\texttt{Classical.choice} 與 \texttt{Quot.sound}（附錄~B）。特別是：$C^1$ 收縮與其更正後的雅可比，及接縫點上
+$\neg C^2$（F-15）；合同下的正定性與 Log-Cholesky 雙射（F-10、F-18）；仿射不變曲線的端點、導數與合同等變性
+（F-19）；Cayley 在任意有限維度的么正性與 $SO(n)$ 中 $k$ 步封閉性（F-11、F-17）；對數質數線性無關、雙對數質數
+旋轉編碼單射性與可分軸向地板恆等式（F-14）；雙曲面度量與其定義域上的蘊含錐預序（F-20）；分量式流匹配軌跡
+恆等式（F-21）；以及包含俯仰相機負面結果的視錐恆等式（F-16）。
+
+\paragraph{已量測者。} 把 FP64 原點相減與徑向收縮分開的四向消融（M-46）：原點相減本身消除行星級誤差，收縮改變
+10 公尺精度 4.6\%，且在單一圖幅中超過 26 公尺更差。作用中圖幅內 10 公尺處 sub-2 公釐逐軸 FP16 RMS，由 FP64 錨定
+交接搬運過長軌跡，並以 1 公里與 50 公里的單圖幅失效陳述圖集動機（M-01、M-04、M-05）。180 度快取持久性（M-17）；
+僅對角的旁瓣抑制與結構性軸向地板（M-11、M-12）；100 步 Cayley 漂移 $1.06\times10^{-5}$ 至 $1.63\times10^{-5}$ 及
+重新歸一化（M-13、M-14）；$0.000000$ 公釐地平線偏移（M-19）；1.0673 公釐釘住目標誤差與錨點 MAE 477.752 公尺、
+RMSE 2{,}183.703 公尺並列（M-20、M-21）；$192\times128$ 度量閘門（M-18、M-22、M-23）；舞台閘門（M-24、M-25、
+M-26）；以及何者出錯的帳本（表~\ref{tab:zh-failures}）。
+
+\paragraph{所拒絕者。} 表~\ref{tab:zh-nonclaims} 的十二項不主張；頻率表的 GUE 或隨機矩陣解讀（它位於證據等級之外的
+來源註記）；任何到 50 公里的單圖幅精度主張；任何 4K、真實遮擋、現場配準、即時控制、取代 SLAM、CAD 內核或基礎模型
+主張；以及附錄~D 的十二項預先登錄協定 --- 第 1--7 章中沒有任何主張依賴它們。
+
+% ======================================================================
+\appendix
+
+\section{符號與參考表}
+\label{app:zh-notation}
+\newcommand{\zhsym}[2]{\texttt{#1} & #2 \\}
+\begin{table}[htbp]
+\centering
+\caption{第 1--7 章所用符號。}
+\label{tab:zh-notation}
+\small
+\begin{tabular}{@{}lp{12.6cm}@{}}
+\toprule
+符號 & 意義 \\
+\midrule
+$\mathbf{x}_{ecef}$、$\mathbf{x}_{enu}$ & 地心位置（FP64）；FP64 原點相減後的局部東-北-天座標 \\
+$r_0$ & 工作半徑，25 公尺 \\
+$\tilde r$、$f$、$\varphi$ & $\tilde r=\lVert\mathbf{x}_{enu}\rVert/r_0$；徑向輪廓 $f(r)=2-r_0/r$；收縮 $\mathbf{u}=f(r)\hat{\mathbf{x}}_{enu}$ \\
+$J_\varphi$ & 收縮雅可比，式~(\ref{eq:zh-jacobian}) \\
+$\mathbf{u}$ & 收縮座標，$\lVert\mathbf{u}\rVert<2$，以 FP16 儲存 \\
+$\Sigma$、$L$、$d$、$V$ & 協方差；下 Cholesky 因子 $L_{ii}=\exp(d_i)$；$\exp_{\Sigma_0}(tV)$ 的切向 \\
+$\mathcal{L}_K^{n}$、$\kappa$ & $\mathbb{R}^{n+1}$ 中的洛倫茲雙曲面，參數 $K>0$；錐定義域參數 $\kappa\le\lVert\mathbf{x}_s\rVert$ \\
+$w_i$、$\sigma_{min}$、$\sigma_{max}$ & 面元平面性權重 $w_i=1-\sigma_{min}/\sigma_{max}$ \\
+$I$、$u(z)$ & 固定錨點深度強度 $1-0.5\,u(z)$ 與收縮徑向深度 \\
+$\rho_\delta$、$\delta$、$s$ & Huber 損失與門檻；$(2+1)D$ 調和鎖定的對數尺度場 \\
+$s$、$R$、$\mathbf{t}$ & Sim(3) 歧義的尺度、旋轉與平移 \\
+$K_{master}$、$K_{roi}$、$S_{crop}$ & 主與 ROI 內參；位移裁切選擇子 \\
+$A$、$U(\Delta t)$ & 斜生成元與 Cayley 步，式~(\ref{eq:zh-cayley}) \\
+$z_t$、$u_t$、$v_\theta$ & $\mathcal{M}$ 上的流狀態、目標速度與學習速度 \\
+$H$ & 俯仰相機的整流單應 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent 主張識別碼有五個前綴：\texttt{M}（量測）、\texttt{F}（形式證明）、\texttt{U}（candidate，拒絕宣稱）、
+\texttt{N}（不主張）、\texttt{T}（測試套件）與 \texttt{P}（結構）。來源標籤為 \ptag{REAL_SENSOR}、
+\ptag{OPEN_GIS}、\ptag{EPHEMERAL_STREAM} 與 \ptag{SYNTHETIC_FIXTURE}；證據等級為 \texttt{formally-proved}、
+\texttt{hardware-benchmarked}、\texttt{visually-verified} 與 \texttt{candidate}。
+
+\section{Lean 定理帳本}
+\label{app:zh-lean}
+兩個層皆在 Lean~4.36.0 驗證且零 \texttt{sorry}。核心層 \texttt{sample/} 不用 Mathlib：\texttt{sh sample/check.sh}
+印出 \texttt{OK: 0 sorry} 並以 0 結束；列 F-01--F-08。Mathlib 層 \texttt{sample-mathlib/} 固定於 Mathlib
+\texttt{v4.36.0}：九個模組、207 條定理與 88 條引理；列 F-09--F-21。Mathlib 層每條宣告以 \texttt{\#print axioms}
+審計，僅依賴 \texttt{propext}、\texttt{Classical.choice} 與 \texttt{Quot.sound}。兩檔案皆不含 \texttt{sorry}、
+\texttt{axiom}、\texttt{native\_decide}、\texttt{partial} 或 \texttt{unsafe}。表~\ref{tab:zh-ledger} 以縮寫列出
+每列陳述；逐字陳述與完整範圍註記見 \texttt{EVIDENCE-TO-CLAIM-MATRIX.md} \S3。
+
+\begin{table}[htbp]
+\centering
+\caption{Lean 定理帳本（縮寫）。逐字陳述與完整範圍註記見 \texttt{EVIDENCE-TO-CLAIM-MATRIX.md} \S3。}
+\label{tab:zh-ledger}
+\scriptsize
+\begin{tabular}{@{}lp{1.0cm}p{10.7cm}l@{}}
+\toprule
+ID & 層 & 陳述（縮寫） & 具名模組 \\
+\midrule
+F-01 & 核心 & $\mathbb{Q}$ 上純量徑向輪廓：$\varphi(r_0)=1$，雙側反函數，$[0,2)$ 上為雙射 & --- \\
+F-02 & 核心 & 純量輪廓的單調性、非負與 $\varphi<2$ & --- \\
+F-03 & 核心 & 分支與其導數的代數接縫一致（$r_0\neq0$）；非實數上的連續性定理 & --- \\
+F-04 & 核心 & 僅 $2\times2$：Gram 形式對稱與合同封閉 $J(LL^{\top})J^{\top}=(JL)(JL)^{\top}$ & --- \\
+F-05 & 核心 & $\mathbb{Q}$ 上三參數斜生成元的 Cayley 核心範數守恆；$I-\tfrac12\Delta tA$ 可逆為假設 & --- \\
+F-06 & 核心 & Minkowski 雙曲面不變量 $-(x_0^2)+\lVert x_s\rVert^2=-K$（純量、三分量） & --- \\
+F-07 & 核心 & 地平線比深度、偏移比與裁切位移不變性 & --- \\
+F-08 & 核心 & 位移裁切之 ROI/主視錐恆等式，完整 $3\times3$，對任意 $R$ & --- \\
+F-09 & Mathlib & 實數上的徑向輪廓：$C^1$、嚴格單調、反函數；三維映射連續且 $\lVert\cdot\rVert<2$ & --- \\
+F-10 & Mathlib & Gram 形式、合同與合同 Gram 的正定性，任意有限 $n$ & --- \\
+F-11 & Mathlib & 任意有限 $n$、實斜 $A$ 的 Cayley 么正性 $U^{\top}U=I$ & --- \\
+F-12 & Mathlib & 任意有限維的雙曲面水平集恆等式；單軸勞侖茲推進 & --- \\
+F-13 & Mathlib & 實數上的射影恆等式；涵蓋非等向縮放、偏斜與平移的仿射裁切 & --- \\
+F-14 & Mathlib & $\{\log p\}$ 在 $\mathbb{Q}$ 上線性無關；雙對數質數旋轉編碼單射對照二的冪次傅立葉週期性；軸向地板恆等式（$22003/30000$） & \texttt{RiemannWorldEncoding} \\
+F-15 & Mathlib & 三維收縮：$C^1$、每個 $x$ 有明確 Fr\'echet 導數（更正後雅可比）、至 $B_2(0)$ 同胚、$r_0e_0$ 上 $\neg C^2$ & \texttt{RiemannWorldRadial3D} \\
+F-16 & Mathlib & 旋轉下 ROI 深度不變；ROI 射線等於主副矩形射線；水平感測器消失點在無窮遠；俯仰相機垂直消失點有限且與 $c_y$ 無關；整流將其送至無窮遠 & \texttt{RiemannWorldFrustum} \\
+F-17 & Mathlib & Cayley 在 $SO(n)$；$k$ 步封閉；時間對稱；分母非擴張；後向誤差步與 $k$ 步界（半群律為假） & \texttt{RiemannWorldCayleyIter} \\
+F-18 & Mathlib & Log-Cholesky 至正定錐雙射（$3\times3$；正向任意 $n$）；合同與推送保持正定；雅可比行列式非零 & \texttt{RiemannWorldCholesky} \\
+F-19 & Mathlib & 仿射不變曲線保持正定、起於 $\Sigma_0$、於 0 導數為 $V$、合同等變；度量未形式化 & \texttt{RiemannWorldSPDCurve} \\
+F-20 & Mathlib & 反向 Cauchy--Schwarz；切空間正性；含三角不等式的完整度量空間實例；蘊含錐於 $\kappa\le\lVert\mathbf{x}_s\rVert$ 上構成預序 & \texttt{RiemannWorldLorentz} \\
+F-21 & Mathlib & CFM 軌跡運動學：球面（排除割跡點）、雙曲面（無限制）、$SO(3)$ $\theta<\pi$ 的左平凡化體速度、分量式乘積恆等式 & \texttt{RiemannWorldCFM} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{公理審計。} Mathlib 層全部 295 條宣告以 \texttt{\#print axioms} 審計；每條僅依賴 \texttt{propext}、
+\texttt{Classical.choice} 與 \texttt{Quot.sound}。主張矩陣在表~\ref{tab:zh-ledger} 中具名九個 Mathlib 模組中的
+八個；第九個承載其餘 F-09--F-13 列，其名稱未記錄於矩陣。兩層皆不證明之事列於 \S\ref{sec:zh-trust} 與各列範圍
+註記；其中包括仿射不變度量、32 維乘積流形作為流形、IEEE-754 行為，以及任何射線錐或可見性等價。
+
+\section{證據對主張矩陣}
+\label{app:zh-matrix}
+\texttt{EVIDENCE-TO-CLAIM-MATRIX.md} 是可信度脊柱。本專論每個數字、定理、表格列與圖都指向其中一列，而每個量測
+列都指向帶 SHA-256 的收據。沒有列的項目不主張。一列不得升級等級、把兩次執行平均成單一數字、丟棄範圍註記，或引用
+其收據中不存在的數字。
+
+\begin{table}[htbp]
+\centering
+\caption{讀者可由公開儲存庫核對之事項。}
+\label{tab:zh-checkable}
+\small
+\begin{tabular}{@{}p{3.3cm}p{2.2cm}p{4.2cm}p{4.8cm}@{}}
+\toprule
+層 & 列 & 檢查 & 記錄結果 \\
+\midrule
+核心 Lean，\texttt{sample/} & F-01--F-08 & \texttt{sh sample/check.sh} & \texttt{OK: 0 sorry}，以 0 結束 \\
+Mathlib Lean，\texttt{sample-mathlib/} & F-09--F-21 & \texttt{sh sample-mathlib/check.sh} & 九個模組；207 條定理、88 條引理；295 條宣告已審計 \\
+獨立驗證器，\texttt{verifier/} & M-44--M-46 & 以標準庫重新實作已發布方程式 & 殘差見 \S\ref{sec:zh-trust}；收據雜湊列於矩陣 \\
+收據，\texttt{SHA256SUMS} & \S2.4（29 項） & 對所列 SHA-256 核對雜湊 & 僅以雜湊呈現；產物為私有（邏輯根 \texttt{PRIVATE-CORE}、\texttt{PRIVATE-PHASES13-15}） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent 矩陣亦承載測試套件列 \texttt{T-01}--\texttt{T-07}、結構列 \texttt{P-01}、\texttt{P-02}，以及
+\texttt{candidate} 列 \texttt{U-01}--\texttt{U-18}。\texttt{verifier/} 是獨立重新實作，不是生產引擎；其數字不必
+匹配私有收據，不同之處被記錄（M-44、M-46）。
+
+\section{預先登錄協定 --- 未執行}
+\label{app:zh-prereg}
+十二項預先登錄實驗清單凍結於 \texttt{preregistration/} 作為 \texttt{U-01}--\texttt{U-12}。每項在量測之前凍結協定、
+指標與否證準則。\textbf{沒有任何一項已執行。第 1--7 章中沒有任何主張依賴它們}：任何結果表的數字都不來自清單，亦無
+一項被用作主張限制。它們列於此，使審閱者看見何者被拒絕宣稱。\texttt{candidate} 列只有當收據路徑、其 SHA-256 與
+範圍註記被加入矩陣時才成為 \texttt{hardware-benchmarked}；提供收據路徑會提升等級，其他都不會。
+
+\begin{table}[htbp]
+\centering
+\caption{十二項預先登錄協定（\texttt{preregistration/U-xx.yaml}）。皆為 \texttt{candidate}；皆未執行；
+第 1--7 章中沒有任何主張依賴它們。}
+\label{tab:zh-prereg}
+\small
+\begin{tabular}{@{}lp{8.2cm}p{4.2cm}@{}}
+\toprule
+ID & 協定（candidate） & 什麼能提升等級 \\
+\midrule
+\texttt{U-01} & \texttt{INV-1..6} 射影驗證器在 4 毫秒內執行 & 含硬體與 dtype 的計時收據 \\
+\texttt{U-02} & 離軸視錐影片隔離的 0.395/255 乾淨底片對等性 & 含底片定義的對等收據 \\
+\texttt{U-03} & 實測離軸共線視錐等價 & 實測等價收據 \\
+\texttt{U-04} & 0.80 公釐滑移的世界釘住站姿鎖存 & 滑移收據 \\
+\texttt{U-05} & 96 赫茲社交力加控制屏障函數避障 & 求解器計時收據 \\
+\texttt{U-06} & G2 迴旋線與 C3 五次最小急動運動 & 運動學收據；表述須先重述（內部節點為 C2，非 C3） \\
+\texttt{U-07} & 1{,}224.6 公釐未釘住單目漂移對 1.067 公釐鎖定的 A/B & 對照收據 \\
+\texttt{U-08} & 2D 至 3DGS 柱廊塌縮 & 實驗收據 \\
+\texttt{U-09} & EXP-02 / EXP-03 否證報告 & 報告 \\
+\texttt{U-10} & Sim(3) A/B 否證 & A/B 收據 \\
+\texttt{U-11} & 4K 多角色影片 & 4K 度量收據 \\
+\texttt{U-12} & 薄牆（0.40 公尺）與拱形門洞的次毫米碰撞保真度 & 含尾端統計的真實遮擋收據 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent 列 \texttt{U-13}--\texttt{U-18} 同樣為 \texttt{candidate} 且於 \texttt{preregistration/} 中無清單：
+少於 128 條述句的分片規則（\texttt{U-13}）、UsdPhysics 匯出（\texttt{U-14}）、凍結幾何 SH3 重打光調色盤
+（\texttt{U-15}）、\texttt{physics/} 套件（\texttt{U-16}）、phases 13--15 候選中的香港地域編譯器（\texttt{U-17}），
+以及高斯么正系綜能階斥力主張（\texttt{U-18}）--- 後者沒有什麼能提升等級，因為它是開放猜想；歷史來源註記位於
+證據等級之外，可證明的替代是 F-14。第 1--7 章中沒有任何主張依賴上述任何一項。
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\vfill
+\noindent\rule{\textwidth}{0.4pt}\par\smallskip
+\begin{flushleft}\small
+本專論為學術著作。本文內容不構成法律意見；授權條款摘要見 \texttt{LICENSE-THESIS.md}，專利、商標與授權問題應交由合格法律顧問審閱。
+\end{flushleft}
+
+\end{document}
+

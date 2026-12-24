@@ -1,0 +1,48 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-01
+title: Projective consistency validator INV-1..6 runs in under 4 ms
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  The projective consistency validator INV-1..6 evaluates a composited frame in
+  under 4.0 ms on the pinned target hardware at full scaffold metadata scale.
+null_hypothesis: >-
+  Synchronised p99 latency is at or above 4.0 ms, or violation recall is below
+  95 percent, or the clean false-positive rate exceeds 5 percent, on any invariant.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR: exact SKU, OS build, accelerator backend"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  workload: >-
+    Full scaffold metadata scale: at least 8 actors and at least 32 rail segments
+    per frame, at the claimed output resolution.
+  iterations: >-
+    50 warm-up iterations plus 1000 measured iterations, each followed by an
+    explicit device synchronisation.
+  corpus: >-
+    700-case adversarial corpus: 100 valid cases plus 100 synthetic violations per
+    invariant INV-1..6, each violation placed 5 percent past the stated tolerance.
+  seeds: "TO BE PINNED BY AUTHOR: fixed PRNG seed per case"
+metrics:
+  - name: p99_latency_ms
+    definition: 99th percentile of the 1000 synchronised per-frame durations
+  - name: p95_latency_ms
+    definition: 95th percentile of the same sample
+  - name: violation_recall
+    definition: fraction of synthetic violations correctly flagged, per invariant
+  - name: clean_false_positive_rate
+    definition: fraction of valid cases incorrectly flagged, per invariant
+falsification:
+  - Synchronised p99 or p95 latency at or above 4.0 ms
+  - Violation recall below 95 percent on any of INV-1..6
+  - Clean false-positive rate above 5 percent on any of INV-1..6
+artifacts:
+  - Raw per-iteration timing log
+  - Corpus manifest with the expected verdict for every case
+  - SHA-256 of both files
+notes: >-
+  Timing without device synchronisation measures queueing rather than compute and
+  is not acceptable. No timing value may appear in the monograph until this
+  manifest has been run and its receipt hashed into SHA256SUMS.
+receipt: null

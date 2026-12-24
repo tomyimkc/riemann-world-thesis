@@ -1,0 +1,42 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-04
+title: World-pinned stance slip at or below 0.80 mm
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  A planted foot does not slide in world coordinates by more than 0.80 mm during a
+  stance phase, including across chart handoffs.
+null_hypothesis: >-
+  Any stance phase exhibits foot-contact drift above 0.80 mm, or drift grows with
+  distance travelled rather than staying bounded.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  workload: >-
+    At least 20 locomotion clips covering walking, a 90 degree turn and stop-start
+    motion, each traversing more than 20 m so that at least one chart handoff is
+    forced.
+  measurement: >-
+    Decoded 3-D ENU foot-contact drift per stance phase, in millimetres, measured
+    against the world-pinned anchor.
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: max_stance_drift_mm
+    definition: maximum foot-contact drift over all stance phases in all clips
+  - name: p95_stance_drift_mm
+    definition: 95th percentile of per-stance drift
+  - name: drift_vs_distance
+    definition: drift as a function of distance travelled, to test boundedness
+falsification:
+  - Any stance phase with drift above 0.80 mm
+  - Drift that grows with distance rather than staying bounded
+artifacts:
+  - Per-clip decoded ENU trajectories and stance-phase segmentation
+  - Raw drift log and SHA-256
+notes: >-
+  The handoff requirement matters: a slip bound measured only inside one chart does
+  not test the world-pinned claim. TO BE SET BY AUTHOR: the per-stance drift
+  tolerance used for the p95 metric if it is reported alongside the 0.80 mm bound.
+receipt: null

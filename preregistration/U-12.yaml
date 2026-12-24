@@ -1,0 +1,43 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-12
+title: Thin-wall 0.40 m and arched-portal collision fidelity
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  Collision handling preserves a 0.40 m wall at any sub-voxel phase and passes a
+  1.75 m agent through a 2.20 m arched portal while stopping a 2.35 m agent.
+null_hypothesis: >-
+  A wall is tunnelled at some sub-voxel phase, or the shorter agent is falsely
+  blocked, or the taller agent penetrates the arch.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  part_a: >-
+    0.40 m B-rep walls placed at 10 worst-case sub-voxel phase offsets spanning one
+    SDF cell, with both the geodesic planner and the regularised rollout fired
+    straight at the wall.
+  part_b: >-
+    A 2.20 m crown arched portal with a 1.75 m agent that must pass through the
+    opening, and a 2.35 m agent that must stop or detour without clipping the crown.
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: wall_penetrations
+    definition: count of segment-slab intersections against the 0.40 m wall
+  - name: short_agent_pass
+    definition: whether the 1.75 m agent traverses the portal
+  - name: tall_agent_crown_clearance_m
+    definition: minimum clearance between the 2.35 m agent and the arch soffit
+falsification:
+  - Any segment-slab intersection or tunnelling on the 0.40 m wall at any sub-voxel phase
+  - The 1.75 m agent falsely blocked by a 2.5D projection of the arch
+  - The 2.35 m agent penetrating the arch soffit
+artifacts:
+  - Wall geometry at each phase offset, planner and rollout trajectories
+  - Portal geometry, both agent trajectories and clearance traces
+  - SHA-256 of all artifacts
+notes: >-
+  Sub-voxel phase sweep is the point of part A: a single phase can pass by luck
+  while another exposes coarse SDF grid smearing.
+receipt: null

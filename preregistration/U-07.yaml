@@ -1,0 +1,43 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-07
+title: 1,224.6 mm unpinned monocular drift comparator
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  An unpinned monocular depth estimator drifts by 1,224.6 mm, against 1.0673 mm for
+  the pinned scale-lock, on the same scene.
+null_hypothesis: >-
+  The gap disappears once a trivial global scale-and-shift alignment is applied, or
+  the scale-lock fails to beat that trivial baseline on held-out pixels.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  workload: >-
+    The same scene as the pinned scale-lock measurement, with a contiguous 25
+    percent spatial holdout patch of LiDAR ground truth masked out of every fit.
+  arms: >-
+    (a) unaligned raw monocular depth; (b) per-frame global median or least-squares
+    affine scale-and-shift fitted on the boundary of the holdout; (c) the (2+1)D
+    Dirichlet scale-lock fitted on the same boundary.
+  evaluation: >-
+    Depth error computed only inside the holdout patch, never on pixels used by any fit.
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: holdout_mae_mm
+    definition: mean absolute depth error inside the holdout patch, per arm
+  - name: holdout_p95_mm
+    definition: 95th percentile depth error inside the holdout patch, per arm
+falsification:
+  - The 1,224.6 mm gap disappears once the trivial global scale-and-shift baseline is applied
+  - The scale-lock fails to beat the trivial baseline on held-out pixels
+artifacts:
+  - The holdout mask and the boundary used for fitting
+  - Per-arm depth error maps and metric log
+  - SHA-256 of the log
+notes: >-
+  This manifest exists because an earlier comparison was tautological: it reported
+  0.0000 mm on pixels whose boundary values were pinned by assignment, against raw
+  unaligned depth. A comparator measured on fitted pixels cannot support the claim.
+receipt: null

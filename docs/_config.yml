@@ -1,0 +1,14 @@
+title: "Riemann-World™ — Thesis and Verification Repository"
+description: >-
+  Public verification repository for the Riemann-World™ monograph, defensive
+  publication, Lean 4 proof slice and read-only verifier scripts.
+theme: minima
+markdown: kramdown
+lang: en
+url: "https://tomyimkc.github.io"
+baseurl: "/riemann-world-thesis"
+author: "Kin Cheong Yim (嚴健鏘)"
+repository: tomyimkc/riemann-world-thesis
+show_excerpts: false
+minima:
+  date_format: "%Y-%m-%d"

@@ -1,0 +1,44 @@
+# Pre-registered experiment manifest — Riemann-World(TM)
+# Drafted from an adversarial review on 2026-12-24. NOT RUN.
+claim_id: U-05
+title: 96 Hz social-force plus control-barrier-function avoidance
+status: pre-registered-not-run
+current_tier: candidate
+target_tier: hardware-benchmarked
+statement: >-
+  The multi-actor avoidance solver runs at 96 Hz or better at the claimed actor
+  count, with no hard penetration and no deadlock.
+null_hypothesis: >-
+  Step p99 latency exceeds 10.42 ms at the claimed actor count, or any hard
+  penetration occurs, or the deadlock rate exceeds 5 percent.
+protocol:
+  hardware: "TO BE PINNED BY AUTHOR"
+  software: "TO BE PINNED BY AUTHOR: private-core commit and dependency versions"
+  workload: >-
+    Closed-loop rollouts for K in 4, 8, 16, 32 agents in two adversarial
+    geometries: a 1.8 m bidirectional doorway, and an antipodal circle swap, both
+    with compiled SDF obstacles.
+  logged: >-
+    Synchronised step latency, minimum pairwise barrier value, minimum obstacle SDF
+    value, and goal completion within twice the nominal time.
+  seeds: "TO BE PINNED BY AUTHOR"
+metrics:
+  - name: step_p99_ms
+    definition: 99th percentile solver step duration at the claimed actor count
+  - name: min_pairwise_barrier
+    definition: minimum barrier value between any two agents over the rollout
+  - name: min_obstacle_sdf
+    definition: minimum obstacle signed distance over the rollout
+  - name: deadlock_rate
+    definition: fraction of rollouts failing to complete within twice nominal time
+falsification:
+  - Step p99 above 10.42 ms at the claimed actor count
+  - Any hard penetration, defined as pairwise barrier below minus 1 cm or obstacle SDF below 0
+  - Deadlock rate above 5 percent
+artifacts:
+  - Per-rollout telemetry with latency, barrier and SDF traces
+  - Raw metric log and SHA-256
+notes: >-
+  The claimed actor count must be stated in the manifest before the run. Reporting
+  96 Hz at K of 4 while claiming K of 32 is not acceptable.
+receipt: null

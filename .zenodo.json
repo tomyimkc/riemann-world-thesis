@@ -1,0 +1,44 @@
+{
+  "title": "Riemann-World™: Riemannian Multi-Chart Geospatial, 4DGS, Neuro-Symbolic Sculta™ B-Rep, Projective Perspective Order, and Latent Riemannian Flow Matching Digital Twin (Phases 1–15)",
+  "description": "<p><strong>Defensive publication and monograph preprint (Version 1.0.0, released 2026-12-24).</strong> Riemann-World™ is a Riemannian multi-chart geospatial, 4D Gaussian splatting, neuro-symbolic Sculta™ B-Rep, projective perspective order and latent Riemannian flow-matching digital-twin research programme for architectural digital twins and virtual production.</p><p><strong>What is included in this public repository:</strong> the monograph and thesis materials, evidence-to-claim matrix, failure showcase, public-vs-private partition, documentation, a Lean 4 proof slice, and small read-only verifier scripts. <strong>What is not included:</strong> the private production engine (referred to as PRIVATE-CORE/… and PRIVATE-PHASES13-15/…), which remains confidential and is represented only by SHA-256 digests in SHA256SUMS.</p><p><strong>Licences:</strong> monograph, reports and documentation: CC BY 4.0 (LICENSE-THESIS.md); verification sample (Lean proofs and verifier scripts): Evaluation &amp; Non-Commercial Academic Attribution License (LICENSE-VERIFICATION-SAMPLE.md). CC BY 4.0 grants no patent licence; patent and trademark rights are reserved; the marks Riemann-World™, Sculta™ and LRFM World Twin™ are reserved. The patent draft, filing runbook, IP strategy and commercial licensing documents are held outside the academic package and are not part of it.</p><p><strong>DOI note:</strong> 10.5281/zenodo.XXXXXXX is a PLACEHOLDER. The DOI is minted by Zenodo upon release and backfilled into CITATION.cff and README.md.</p><p><strong>Author of record:</strong> Kin Cheong Yim (嚴健鏘), Independent Researcher, Hong Kong, ORCID 0009-0005-9520-0033. The human author is the sole author and inventor; AI tools are disclosed in docs/TOOL-DISCLOSURE.md and are not authors or inventors. This deposit is technical and strategic preparation for review by a registered patent agent or attorney, not legal advice.</p>",
+  "creators": [
+    {
+      "name": "Yim, Kin Cheong",
+      "affiliation": "Independent Researcher, Hong Kong",
+      "orcid": "0009-0005-9520-0033"
+    }
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "version": "1.0.0",
+  "publication_date": "2026-12-24",
+  "language": "eng",
+  "keywords": [
+    "Riemann-World",
+    "Riemannian geometry",
+    "multi-chart geospatial atlas",
+    "4D Gaussian splatting",
+    "neuro-symbolic CAD",
+    "B-Rep",
+    "projective perspective order",
+    "Riemannian flow matching",
+    "digital twin",
+    "architectural digital twin",
+    "virtual production",
+    "Lean 4",
+    "formal verification",
+    "defensive publication",
+    "prior art",
+    "monograph"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/tomyimkc/riemann-world-thesis",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ],
+  "notes": "PLACEHOLDER DOI: 10.5281/zenodo.XXXXXXX (minted at release v1.0.0 and backfilled into CITATION.cff, README.md and the recommended citation). Author of record: Kin Cheong Yim (嚴健鏘), ORCID 0009-0005-9520-0033. This deposit is a defensive publication and monograph preprint; not legal advice. The private production engine (PRIVATE-CORE/…, PRIVATE-PHASES13-15/…) is not included; only SHA-256 digests are published in SHA256SUMS."
+}
