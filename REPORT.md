@@ -122,4 +122,4 @@ The patent draft, filing runbook, IP strategy and commercial licensing documents
 
 ---
 
-*Prepared as technical and strategic documentation for review by a registered patent agent or attorney. Not legal advice. The human author of record is solely accountable for every claim in this package; no AI tool is an author or inventor.*
+*Nothing in this file is legal advice; patent, trademark and licensing questions are for review by qualified counsel. The human author of record is solely accountable for every claim in this package; no AI tool is an author or inventor.*

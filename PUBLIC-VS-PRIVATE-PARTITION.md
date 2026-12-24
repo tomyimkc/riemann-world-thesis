@@ -80,4 +80,4 @@ Any file added to this repository must pass all of the following before it is co
 
 ---
 
-*Prepared as technical and strategic documentation for review by a registered patent agent or attorney. Not legal advice.*
+*Nothing in this file is legal advice; patent, trademark and licensing questions are for review by qualified counsel.*

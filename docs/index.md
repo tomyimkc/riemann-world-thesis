@@ -10,7 +10,7 @@ permalink: /
 **Version:** 1.0.0 · **Release date:** 2026-12-24
 **DOI:** **PLACEHOLDER** `10.5281/zenodo.XXXXXXX` (minted at release `v1.0.0` and backfilled into `CITATION.cff` and `README.md`)
 
-This site accompanies the **Riemann-World™** monograph and defensive publication: a Riemannian multi-chart geospatial, 4D Gaussian splatting, neuro-symbolic Sculta™ B-Rep, projective perspective order and latent Riemannian flow-matching digital twin architecture (Phases 1–15). It is the public, independently checkable slice of the work. The private production engine is not published; only SHA-256 digests are published in `SHA256SUMS`.
+This site accompanies the **Riemann-World™** monograph: a formally verified geometric substrate and runtime projective consistency gate for 3D-cached world models and geospatial digital twins. It is not a foundational generative world model — photorealistic appearance comes from external pretrained models, and this work supplies the coordinates, the collision solids, the provenance discipline and the runtime gate that keep such a loop metric. It is the public, independently checkable slice of the work. The private production engine is not published; only SHA-256 digests are published in `SHA256SUMS`.
 
 ## Repository map
 
@@ -62,7 +62,7 @@ Every technical claim in the evidence matrix is tagged with the tier its receipt
 ## Recommended citation
 
 ```text
-Yim, Kin Cheong (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026). Riemann-World™: Riemannian Multi-Chart Geospatial, 4DGS, Neuro-Symbolic Sculta™ B-Rep, Projective Perspective Order, and Latent Riemannian Flow Matching Digital Twin (Phases 1–15) (Version 1.0.0) [Monograph and defensive publication]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+Yim, Kin Cheong (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026). Riemann-World™: A Formally Verified Geometric Substrate and Runtime Consistency Gate for 3D-Cached World Models (Version 1.0.0) [Monograph]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
 ```
 
 `10.5281/zenodo.XXXXXXX` is a placeholder DOI, minted at Zenodo release `v1.0.0`. Citation metadata is in [CITATION.cff](https://github.com/tomyimkc/riemann-world-thesis/blob/main/CITATION.cff) and [.zenodo.json](https://github.com/tomyimkc/riemann-world-thesis/blob/main/.zenodo.json).

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use or cite this work, please cite it using the metadata below; the monograph citation is given in preferred-citation."
 type: software
-title: "Riemann-World™: Riemannian Multi-Chart Geospatial, 4DGS, Neuro-Symbolic Sculta™ B-Rep, Projective Perspective Order, and Latent Riemannian Flow Matching Digital Twin (Phases 1–15)"
+title: "Riemann-World™: A Formally Verified Geometric Substrate and Runtime Consistency Gate for 3D-Cached World Models"
 version: "1.0.0"
 date-released: "2026-12-24"
 license: "CC-BY-4.0"
@@ -12,46 +12,46 @@ authors:
     orcid: "https://orcid.org/0009-0005-9520-0033"
     affiliation: "Independent Researcher, Hong Kong"
 abstract: >-
-  Public verification repository accompanying the Riemann-World™ monograph and
-  defensive publication (Version 1.0.0, 2026-12-24). The work presents a
-  Riemannian multi-chart geospatial atlas, singularity-free 4D Gaussian
-  splatting, a neuro-symbolic Sculta™ B-Rep reverse-CAD compiler, projective
-  perspective order, and latent Riemannian flow matching for architectural
-  digital twins and virtual production. The public repository contains the
-  monograph materials, evidence-to-claim matrix, failure showcase,
-  public-vs-private partition, a Lean 4 proof slice and read-only verifier
-  scripts. The private production engine (PRIVATE-CORE/…, PRIVATE-PHASES13-15/…)
-  is not published; only SHA-256 digests are published in SHA256SUMS. Monograph,
+  Public verification repository accompanying the Riemann-World™ monograph
+  (Version 1.0.0, 2026-12-24): a formally verified geometric substrate and
+  runtime projective consistency gate for 3D-cached world models and geospatial
+  digital twins. It is not a foundational generative world model; photorealistic
+  appearance comes from external pretrained models, and this work supplies the
+  coordinates, the collision solids, the provenance discipline and the runtime
+  gate that keep such a loop metric. The repository contains the seven-chapter
+  monograph, the evidence-to-claim matrix, the failure showcase, the
+  public-versus-private partition, two Lean 4.36.0 proof layers (207 theorems
+  and 88 lemmas, zero sorry) and read-only standard-library verifier scripts.
+  The private production engine (PRIVATE-CORE/…, PRIVATE-PHASES13-15/…) is not
+  published; only SHA-256 digests are published in SHA256SUMS. Monograph,
   reports and documentation are licensed under CC BY 4.0; the verification
   sample is licensed under the Evaluation & Non-Commercial Academic Attribution
   License. CC BY 4.0 grants no patent licence; patent and trademark rights are
   reserved. Not legal advice.
 keywords:
   - Riemann-World
-  - Riemannian geometry
-  - multi-chart geospatial atlas
-  - 4D Gaussian splatting
-  - neuro-symbolic CAD
-  - B-Rep
-  - projective perspective order
+  - geometric substrate
+  - projective consistency gate
+  - 3D-cached world models
+  - multi-chart geodetic atlas
+  - symmetric positive-definite manifold
+  - Lorentz scene graph
   - Riemannian flow matching
-  - digital twin
-  - architectural digital twin
-  - virtual production
+  - non-harmonic positional encoding
+  - spatiotemporal scale-lock
+  - geospatial digital twin
   - Lean 4
   - formal verification
-  - defensive publication
-  - prior art
   - monograph
 repository-code: "https://github.com/tomyimkc/riemann-world-thesis"
 url: "https://tomyimkc.github.io/riemann-world-thesis/"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.XXXXXXX"
-    description: "PLACEHOLDER — minted at Zenodo release v1.0.0 and backfilled before publication."
+    description: "PLACEHOLDER — minted by Zenodo on publication."
 preferred-citation:
   type: book
-  title: "Riemann-World™: Riemannian Multi-Chart Geospatial, 4DGS, Neuro-Symbolic Sculta™ B-Rep, Projective Perspective Order, and Latent Riemannian Flow Matching Digital Twin (Phases 1–15)"
+  title: "Riemann-World™: A Formally Verified Geometric Substrate and Runtime Consistency Gate for 3D-Cached World Models"
   authors:
     - family-names: Yim
       given-names: Kin Cheong
@@ -64,11 +64,9 @@ preferred-citation:
   doi: "10.5281/zenodo.XXXXXXX"
   url: "https://github.com/tomyimkc/riemann-world-thesis"
   abstract: >-
-    Monograph and defensive publication (Version 1.0.0, released 2026-12-24).
-    DOI 10.5281/zenodo.XXXXXXX is a PLACEHOLDER, minted at Zenodo release and
-    backfilled before publication. Recommended citation: Yim, Kin Cheong
-    (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026). Riemann-World™: Riemannian
-    Multi-Chart Geospatial, 4DGS, Neuro-Symbolic Sculta™ B-Rep, Projective
-    Perspective Order, and Latent Riemannian Flow Matching Digital Twin
-    (Phases 1–15) (Version 1.0.0) [Monograph and defensive publication]. Zenodo.
-    https://doi.org/10.5281/zenodo.XXXXXXX
+    Monograph (Version 1.0.0, released 2026-12-24). DOI 10.5281/zenodo.XXXXXXX
+    is a PLACEHOLDER, minted by Zenodo on publication. Recommended citation:
+    Yim, Kin Cheong (嚴健鏘) (ORCID: 0009-0005-9520-0033). (2026).
+    Riemann-World™: A Formally Verified Geometric Substrate and Runtime
+    Consistency Gate for 3D-Cached World Models (Version 1.0.0) [Monograph].
+    Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX

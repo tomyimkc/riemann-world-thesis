@@ -24,7 +24,7 @@ The first four need no network access, and the core Lean slice needs no `lake` p
 
 | What is here | What is deliberately not here |
 | :-- | :-- |
-| Nine-chapter monograph outline with equations, table and figure specs (`paper/THESIS-OUTLINE.md`) | The production `riemann_world` Phases 1–15 source tree |
+| Seven-chapter monograph outline with equations, table and figure specs (`paper/THESIS-OUTLINE.md`) | The production `riemann_world` Phases 1–15 source tree |
 | Core Lean 4.36.0 proof slice and one-command checker (`sample/`) | The native Sculta™ B-Rep compiler and its sharding rules |
 | Stdlib-only verifier slice re-checking the published equations (`verifier/`) | ComfyUI and video-DiT orchestrators, checkpoints, datasets |
 | Evidence matrix binding every claim to a receipt and a SHA-256 | Field captures, MCAP recordings, hardware telemetry |
@@ -129,8 +129,8 @@ Two structural caveats are stated up front rather than buried:
 ## Citation
 
 ```text
-Yim, Kin Cheong (2026). Riemann-World™: A Multi-Chart Riemannian Digital Twin for
-Planetary-to-Millimetre Geospatial Scenes. tomyimkc/riemann-world-thesis, v1.0.0.
+Yim, Kin Cheong (2026). Riemann-World™: A Formally Verified Geometric Substrate and
+Runtime Consistency Gate for 3D-Cached World Models. tomyimkc/riemann-world-thesis, v1.0.0.
 DOI: 10.5281/zenodo.XXXXXXX · ORCID: 0009-0005-9520-0033
 ```
 
@@ -155,4 +155,4 @@ DOI: 10.5281/zenodo.XXXXXXX · ORCID: 0009-0005-9520-0033
 
 ---
 
-*Prepared as technical and strategic documentation for review by a registered patent agent or attorney. Not legal advice. The human author of record is solely accountable for every claim; no AI tool is an author or inventor.*
+*Nothing in this file is legal advice; patent, trademark and licensing questions are for review by qualified counsel. The human author of record is solely accountable for every claim in this package; no AI tool is an author or inventor.*

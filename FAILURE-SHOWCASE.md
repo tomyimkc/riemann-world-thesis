@@ -230,4 +230,4 @@ The headline contrast in Pillar 1 — contracted FP16 at 1.2158 mm per-axis RMS 
 
 ---
 
-*Prepared as technical and strategic documentation for review by a registered patent agent or attorney. Not legal advice.*
+*Nothing in this file is legal advice; patent, trademark and licensing questions are for review by qualified counsel.*
