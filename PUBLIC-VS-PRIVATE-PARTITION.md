@@ -56,12 +56,12 @@ Each withheld item is represented publicly by a digest, so its existence and int
 
 | Item | Value |
 | :-- | :-- |
-| `PRIVATE-CORE` commit | `ee9b7b983785dc318cc68ac2a3fb2bab5ca5218b` (2026-12-15 19:42 +0800) |
-| Uncommitted modifications | 44 files at authoring time |
+| `PRIVATE-CORE` commit | `dcd97554b1beb203d523dd84889b602396abaaa3` (2026-12-25 00:07:33 +0800) |
+| Uncommitted modifications | none — clean working tree |
 | `PRIVATE-PHASES13-15` | not a git checkout; a patch-based candidate checked against a clean archive of `ee9b7b9` |
 | `PRIVATE-CORE` tree digest | 88 `.py` files, 4,483,886 bytes, `73d0e028107ca377427d567336607c1278af7a9c6e0f3e53444643fa3c82fc5a` |
 | `PRIVATE-PHASES13-15` tree digest | 116 `.py` files, 3,536,600 bytes, `5ea8fcbaef77b0df6cd5b7972167a64238589dcbef34425eb12dd5f33e221c56` |
-| Receipt digests | 28 entries in `SHA256SUMS` |
+| Receipt digests | 29 entries in `SHA256SUMS` |
 
 **Suite currency.** The 290-test receipt is historical. The current candidate tree was re-run on 2026-12-24: 563 collected, all passed, receipt hashed into `SHA256SUMS` (`T-07`). Re-run if the candidate changes. See `FAILURE-SHOWCASE.md` §16.
 

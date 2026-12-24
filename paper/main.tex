@@ -234,9 +234,9 @@ LiDAR-visual SLAM & Real-time pose estimation, field-proven robustness and matur
 \subsection{Threats to validity}
 \label{sec:threats}
 \S\ref{sec:threats2} develops the threats to validity. Two structural ones are flagged here
-because they qualify every receipt. First, the private tree is not at a clean commit:
-\texttt{PRIVATE-CORE} sits at commit \texttt{ee9b7b9} with 44 uncommitted modifications,
-and \texttt{PRIVATE-PHASES13-15} is not a git checkout but a patch-based candidate (P-01).
+because they qualify every receipt. First, the candidate tree is not version-controlled: \texttt{PRIVATE-CORE} is at a clean
+commit \texttt{dcd9755} with no uncommitted modifications, while \texttt{PRIVATE-PHASES13-15} is not
+a git checkout but a patch-based candidate (P-02).
 Second, suite receipts are historical: the same root directory collected 290, 348, 543 and
 563 items as the candidate tree and the plugin configuration changed, so the counts are not
 comparable, and the tree being published is certified only by the 2026-12-24 run of 563
@@ -1010,7 +1010,7 @@ Unresolved portal tail & Fixed-mask portal $p_{99}$ remains 733.951\,mm (pair 1)
 Cache-identity PSNR & The 0-degree 100.00\,dB is a byte-identical cached frame, not reconstruction; the meaningful permanence figure is 180-degree 34.48/34.49\,dB (M-16, M-17). & \S6 \\
 Axial sidelobes & Diagonal suppression 1.0000 to 0.2003 (4.99$\times$) with axial sidelobes remaining 0.7587, 0.7244, 0.7289; the floor is structural (M-12). & \S4 \\
 Calibration ambiguity & Two mounting estimates compete and the winner changes between subsets; neither was promoted; field registration unverified (M-34, N-08). & \S9 \\
-Receipt-versus-tree gap & Suite receipts collected 290, 348, 543 and 563 items from one root; counts not comparable; \texttt{PRIVATE-CORE} at \texttt{ee9b7b9} with 44 uncommitted modifications; \texttt{PRIVATE-PHASES13-15} not a git checkout; current tree certified by \texttt{T-07}. & \S16 \\
+Receipt-versus-tree gap & Suite receipts collected 290, 348, 543 and 563 items from one root; counts not comparable; \texttt{PRIVATE-CORE} at clean commit \texttt{dcd9755}; \texttt{PRIVATE-PHASES13-15} not a git checkout; current tree certified by \texttt{T-07}. & \S16 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1019,9 +1019,9 @@ Receipt-versus-tree gap & Suite receipts collected 290, 348, 543 and 563 items f
 \label{sec:threats2}
 \begin{itemize}
 \item \textbf{Point-in-time receipts.} A receipt certifies the tree it was produced from. The
-private core sits at \texttt{ee9b7b9} with 44 uncommitted modifications, the candidate tree is a
-patch-based candidate rather than a git checkout, and only \texttt{R-recheck-20261224} describes
-the candidate tree as it now is (P-01).
+private core sits at clean commit \texttt{dcd9755}, the candidate tree is a patch-based
+candidate rather than a git checkout, and only \texttt{R-recheck-20261224} describes the candidate
+tree as it now is (P-02).
 \item \textbf{Counts across runs are not comparable.} The same root directory collected 290,
 348, 543 and 563 items as the tree and plugin configuration changed; the counts must never be
 summed or quoted as \textquotedblleft the\textquotedblright{} test count, and the 290-test
