@@ -62,16 +62,19 @@ riemann-world-thesis/
 │   ├── index.md                   GitHub Pages home
 │   ├── _config.yml
 │   ├── LEIDEN-ALIGNMENT.md
+│   ├── ZH-HANS-EDITION.md         how the Simplified Chinese edition was produced
 │   ├── TOOL-DISCLOSURE.md
 │   └── evidence-map.html        Rung 0, zero-CDN, written by make verify-rung0
 ├── paper/
 │   ├── THESIS-OUTLINE.md          the seven chapters, specified
 │   ├── main.tex                   manuscript source
 │   ├── main-zh-Hant.tex           繁體中文 companion source (needs XeTeX + a CJK font)
+│   ├── main-zh-Hans.tex           简体中文 companion source (needs XeTeX + a CJK font)
 │   ├── references.bib             26 cited entries; every DOI resolved 2026-12-24
 │   ├── fig_2_1_geodetic_ablation.pdf  Figure 2.1, written by verifier/plot_geodetic_ablation.py
 │   ├── RiemannWorld-Monograph-EN.pdf
-│   └── RiemannWorld-Preprint-ZH-TW.pdf
+│   ├── RiemannWorld-Preprint-ZH-TW.pdf
+│   └── RiemannWorld-Preprint-ZH-CN.pdf
 ├── sample/
 │   ├── RiemannWorldProofs.lean    core Lean 4.36.0, zero sorry
 │   └── check.sh
@@ -103,6 +106,7 @@ riemann-world-thesis/
 └── scripts/
     ├── gate0_reverify.sh           one-command pre-flight over every invariant
     ├── check_claims.py             mechanical claim, receipt and sanitisation gate
+    ├── convert_zh_hans.py          Traditional to Simplified source conversion
     ├── build_evidence_map_html.py  writes docs/evidence-map.html
     ├── extract_spec_crosswalk.py   verbatim Lean signatures for referee audit
     ├── merkle_private_core.py      zero-leak digest over the private trees
@@ -149,7 +153,7 @@ DOI: 10.5281/zenodo.25604108 · ORCID: 0009-0005-9520-0033
 | Pre-registered experiments | **Drafted, none run** — twelve manifests in `preregistration/`, one per unevidenced claim |
 | Full candidate suite | **Re-run 2026-12-24** — 563 passed in 177.37 s, 0 collection errors, hashed into `SHA256SUMS` |
 | Sanitisation scan | **Clean** — no absolute paths, hostnames, ports, keys or private identifiers |
-| PDF deliverables | **Built** — `paper/RiemannWorld-Monograph-EN.pdf` and `paper/RiemannWorld-Preprint-ZH-TW.pdf`, via tectonic 0.17.0 (XeTeX engine). The Chinese build uses the macOS system font `Songti TC`, so it is not reproducible on a machine without that font |
+| PDF deliverables | **Built** — `paper/RiemannWorld-Monograph-EN.pdf`, `paper/RiemannWorld-Preprint-ZH-TW.pdf` and `paper/RiemannWorld-Preprint-ZH-CN.pdf`, via tectonic 0.17.0 (XeTeX engine). The Chinese builds use the macOS system fonts `Songti TC` and `Songti SC`, so they are not reproducible on a machine without those fonts |
 | DOI | **Minted** — `10.5281/zenodo.25604108` (version), `10.5281/zenodo.25603599` (concept) |
 | Bibliography | **Incomplete** — `references.bib` asserts no DOIs and must be verified by the author |
 

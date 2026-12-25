@@ -35,3 +35,4 @@ verify-replay:
 pdf:
 	cd paper && $(TECTONIC) -X compile main.tex && mv main.pdf RiemannWorld-Monograph-EN.pdf
 	cd paper && $(TECTONIC) -X compile main-zh-Hant.tex && mv main-zh-Hant.pdf RiemannWorld-Preprint-ZH-TW.pdf
+	cd paper && $(TECTONIC) -X compile main-zh-Hans.tex && mv main-zh-Hans.pdf RiemannWorld-Preprint-ZH-CN.pdf

@@ -69,5 +69,6 @@ if ! command -v "$TECTONIC_BIN" >/dev/null 2>&1 && [ ! -x "$TECTONIC_BIN" ]; the
 fi
 (cd paper && "$TECTONIC_BIN" -X compile main.tex && mv main.pdf RiemannWorld-Monograph-EN.pdf)
 (cd paper && "$TECTONIC_BIN" -X compile main-zh-Hant.tex && mv main-zh-Hant.pdf RiemannWorld-Preprint-ZH-TW.pdf)
+(cd paper && "$TECTONIC_BIN" -X compile main-zh-Hans.tex && mv main-zh-Hans.pdf RiemannWorld-Preprint-ZH-CN.pdf)
 
 echo "GATE 0 PASS: every invariant matches."

@@ -6,7 +6,7 @@
       "tier": "formally-proved",
       "literal": "207",
       "scope_boundary": "Declaration count of the Mathlib-layer files that pass the Lean 4.36.0 kernel with zero sorry; a count of declarations, not a claim about the mathematics they state.",
-      "must_appear_in": ["README.md", "paper/main.tex", "paper/main-zh-Hant.tex"]
+      "must_appear_in": ["README.md", "paper/main.tex", "paper/main-zh-Hant.tex", "paper/main-zh-Hans.tex"]
     },
     {
       "id": "CLM-VERIFIER-RECEIPT",
